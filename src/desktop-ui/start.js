@@ -1,4 +1,20 @@
 for(let i of $$('i[i]'))i.outerHTML=I(i.getAttribute('i'));
+function displayTheme(){
+ const mode=document.documentElement.dataset.theme,dark=mode==='dark';
+ const b=$('#themeToggle');
+ b.innerHTML=I(dark?'sun':'moon',19);
+ b.title=dark?'Включить светлую тему':'Включить тёмную тему';
+ b.setAttribute('aria-label',b.title);
+ window.chrome?.webview?.postMessage('forge-theme:'+mode)
+}
+displayTheme();
+$('#themeToggle').onclick=()=>{
+ const root=document.documentElement;
+ root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+ try{localStorage.setItem('mf-theme',root.dataset.theme)}catch{}
+ displayTheme();
+ drawTracks()
+};
 $('#q').oninput=drawShelf;
 $('#likes').onclick=()=>{favorites=!favorites;drawShelf()};
 $('#filter').onclick=e=>popup(e.currentTarget,['Все семейства',...families].map((n,i)=>[i-1===family?'check':'right',n,()=>{family=i-1;drawShelf()},i-1===family]));

@@ -1,0 +1,133 @@
+/* The instrument and effect editors already use dark surfaces in both themes. */
+body{grid-template-columns:minmax(0,1fr)}
+#tracks{--wave-selected:#167663;--wave-idle:#7b869a}
+#bigtracks{--wave-selected:#ff8b59;--wave-idle:#a4a8ba}
+header #themeToggle{color:var(--green);padding:0;flex-shrink:0}
+header #name{min-width:0}
+header #name b{min-width:0}
+#hotkeys{min-width:0}
+header .combo{flex-shrink:0}
+@media(max-width:1180px){
+ header .sep{margin-inline:4px}
+ header .combo{margin-left:3px}
+ header #name{padding-inline:6px;gap:4px}
+}
+@media(max-width:1080px){
+ header{gap:4px}
+ header .brand{padding-right:8px;margin-right:0}
+ header .icon{min-width:29px;width:29px;padding-inline:0}
+ header #name b{max-width:9vw}
+ header .combo #export{padding-inline:11px}
+}
+
+:root[data-theme=dark]{
+ color-scheme:dark;
+ background:#101619;
+ --panel:#192125;
+ --raised:#202b2f;
+ --deep:#121a1e;
+ --line:#324047;
+ --dim:#abbcbd;
+ --soft:#90a4a6;
+ --mint:#95eac6;
+ --mint-hover:#b2f6d8;
+ --mint-ink:#0c3126;
+ --highlight:#203e37;
+ --highlight-edge:#488e78;
+ --hover:#29383c;
+ --warm:#ffbf91;
+ --scroll:#4a6263
+}
+[data-theme=dark] body{
+ --paper:#101619;
+ --ink:#e7f0ee;
+ --softink:#adbfbe;
+ --rule:#314044;
+ --green:var(--mint);
+ accent-color:var(--mint)
+}
+[data-theme=dark] :is(#tools,#tracks,#bigtracks,#workbench,#shelf,#popover,dialog){scrollbar-color:var(--scroll) transparent}
+[data-theme=dark] :is(button,input,select,[tabindex]):focus-visible{outline-color:var(--warm)}
+[data-theme=dark] :is(header,#quick button,#browse,#right,#layerpanel){background:var(--panel);border-color:var(--rule)}
+[data-theme=dark] :is(#instrument,#right,#layerpanel){box-shadow:0 2px 6px #0002}
+[data-theme=dark] #instrument{border-color:#344849}
+[data-theme=dark] .brand b,[data-theme=dark] #name svg{color:var(--softink)}
+[data-theme=dark] #name.changed b:after{color:var(--warm)}
+[data-theme=dark] :is(header,footer,#right,#layerpanel) button:hover:not(:disabled){background:var(--hover);color:var(--mint-hover)}
+[data-theme=dark] header #themeToggle{color:#ffcf90}
+[data-theme=dark] header #themeToggle:hover{background:#40352a;color:#ffdfae}
+[data-theme=dark] header #effects{color:var(--mint);background:#1f332f;border-color:#3d5e55}
+[data-theme=dark] header #effects.hasFx{background:var(--highlight);border-color:var(--highlight-edge)}
+[data-theme=dark] header #effects.hasFx span{background:var(--mint)}
+[data-theme=dark] header #effects:hover:not(:disabled){background:#2a493f;color:var(--mint-hover)}
+[data-theme=dark] header .combo,[data-theme=dark] #fine #openLab{background:var(--mint);color:var(--mint-ink)}
+[data-theme=dark] header .combo :is(#export,#more){color:var(--mint-ink)}
+[data-theme=dark] header .combo #more{border-left-color:#10372a47}
+[data-theme=dark] header .combo button:hover:not(:disabled),[data-theme=dark] #fine #openLab:hover:not(:disabled){background:var(--mint-hover);color:var(--mint-ink)}
+[data-theme=dark] footer,[data-theme=dark] #hotkeys kbd{color:var(--dim)}
+[data-theme=dark] footer kbd{background:var(--raised);border-color:#394b50}
+[data-theme=dark] #toast{color:#def6ec;background:#243733;border:1px solid #537469}
+
+[data-theme=dark] #soundBar :is(.icon,#demoSound){color:var(--softink)}
+[data-theme=dark] #soundBar .sep{background:var(--rule)}
+[data-theme=dark] :is(#lc,#soundList b){color:#c1d9d3;background:#2c3d3f}
+[data-theme=dark] #soundTabs button,[data-theme=dark] #soundBar :is(#copyElement,#exportSounds){background:var(--raised);border-color:#3c4c51;color:#c5d4d3}
+[data-theme=dark] #soundBar :is(#copyElement:not(:disabled),#exportSounds,#addSound){color:var(--mint)}
+[data-theme=dark] #soundBar #addSound{border-color:#4b806c}
+[data-theme=dark] #soundBar button:hover:not(:disabled),[data-theme=dark] #soundBar :is(#addSound,#demoSound,#copyElement,#exportSounds):hover:not(:disabled){background:var(--hover);color:var(--mint-hover);border-color:#54766d}
+[data-theme=dark] #soundBar #soundTabs button[aria-pressed=true]{color:#e2fff0;background:#205946;border-color:#4c9f82}
+[data-theme=dark] #soundBar #deleteSound:hover:not(:disabled),[data-theme=dark] #tracks .delete:hover:not(:disabled){background:#482f2b;color:#ffba9d}
+
+[data-theme=dark] #quick small{color:var(--dim)}
+[data-theme=dark] #browse{color:#d8e9e3}
+[data-theme=dark] #quick button:hover:not(:disabled),[data-theme=dark] #browse:hover:not(:disabled){background:var(--hover);border-color:#57786f;color:#f0fff9}
+[data-theme=dark] #quick button[aria-pressed=true]{background:var(--highlight);border-color:#74d7b1;box-shadow:inset 0 0 0 1px #74d7b1;color:#e4fff2}
+[data-theme=dark] #quick [aria-pressed=true] small{color:#a7e7cf}
+[data-theme=dark] #hero :is(.eyebrow,.heart),[data-theme=dark] #hero #compare:disabled{color:var(--softink)}
+[data-theme=dark] #hero .heart.on{color:#ffac91}
+[data-theme=dark] #hero #compare.on{background:var(--highlight);border-color:var(--highlight-edge)}
+[data-theme=dark] #inspector button{color:var(--dim)}
+[data-theme=dark] #inspector button:hover:not(:disabled){color:#ebfff7;background:none}
+[data-theme=dark] #inspector button.on{color:var(--mint)}
+[data-theme=dark] #tools{color-scheme:dark}
+[data-theme=dark] #tools :is(.ends,small,.label svg){color:var(--softink)}
+[data-theme=dark] #tools .numeric,[data-theme=dark] #tools #synthMode{color:var(--mint);background:#233b36}
+[data-theme=dark] :is(#tools,#detail) .knob:has(input:disabled){opacity:.7}
+[data-theme=dark] :is(#tools,#detail) .knob:has(input:disabled) .numeric{opacity:1;color:#acc3bd;background:#293638}
+[data-theme=dark] #tools input.numeric{border-color:var(--mint)}
+[data-theme=dark] #tools input[type=range]{--fill:#73dbb3}
+[data-theme=dark] #tools input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--fill) var(--progress),#3b5055 var(--progress))}
+[data-theme=dark] #tools input[type=range]::-webkit-slider-thumb{border-color:#8ce4c1;background:#e1fff0;box-shadow:0 0 0 2px var(--panel)}
+[data-theme=dark] #tools input[type=range]:hover::-webkit-slider-thumb{background:var(--mint)}
+[data-theme=dark] #source :is(select,button){color:var(--ink);background:var(--deep);border-color:#44585b}
+[data-theme=dark] #source button.on{background:var(--highlight);color:var(--mint)}
+[data-theme=dark] #fine{border-color:var(--rule)}
+[data-theme=dark] #fine :is(#steer,#steer svg){color:#c5d9d3}
+
+/* Use the same clip and envelope colours in both timeline views. */
+[data-theme=dark] #layerpanel button,[data-theme=dark] #layerpanel #seam{color:#cfdfdc}
+[data-theme=dark] #layerpanel :is(#add,#openTakes){background:#203631;color:var(--mint);border-color:#3a5b53}
+[data-theme=dark] #layerpanel :is(#add,#openTakes):hover{background:#2b493e;color:var(--mint-hover)}
+[data-theme=dark] #seamOptions{border-color:#46615a}
+[data-theme=dark] #seam i{background:#536668}
+[data-theme=dark] #seam i:before{background:#e2eeed}
+[data-theme=dark] #layerpanel #seam.on{color:var(--mint);background:none}
+[data-theme=dark] #seam.on i{background:var(--mint)}
+[data-theme=dark] #seam.on i:before{background:#12352c}
+[data-theme=dark] :is(#tracks,#bigtracks){--wave-selected:#90ecc7;--wave-idle:#b5c7d7}
+[data-theme=dark] :is(#tracks,#bigtracks) .ruler span{color:var(--dim)}
+[data-theme=dark] :is(#tracks,#bigtracks) .ruler span:before{background:#486064}
+[data-theme=dark] :is(#tracks,#bigtracks) .track{border-color:#324148;background:var(--deep)}
+[data-theme=dark] :is(#tracks,#bigtracks) .track.selected{background:#182c2c;border-color:#3f6a60}
+[data-theme=dark] :is(#tracks,#bigtracks) .trackinfo{border-color:#35474b}
+[data-theme=dark] :is(#tracks,#bigtracks) .clipname small{color:var(--dim)}
+[data-theme=dark] :is(#tracks,#bigtracks) .clip{background:#2b3946;border-color:#577386}
+[data-theme=dark] :is(#tracks,#bigtracks) .selected .clip{background:#205345;border-color:#63b798}
+[data-theme=dark] :is(#tracks,#bigtracks) .trackline{background:#ffbf91d9}
+[data-theme=dark] :is(#tracks,#bigtracks) .edge:before{background:#ddf9eeac}
+[data-theme=dark] :is(#tracks,#bigtracks) .corner{background:var(--warm)}
+[data-theme=dark] :is(#tracks,#bigtracks) :is(.corner,.bend):hover{background:white}
+[data-theme=dark] :is(#tracks,#bigtracks) .off .unmute{color:#ffb196}
+[data-theme=dark] #detail .numeric{background:var(--highlight);color:var(--mint)}
+[data-theme=dark] #detail .ends{color:var(--dim)}
+[data-theme=dark] :is(#popover,dialog.normal,dialog.expanded,dialog.assistance){background:var(--panel);border-color:#3d5253}

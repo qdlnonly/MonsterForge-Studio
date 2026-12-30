@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -9,9 +10,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyProduct("MonsterForge")]
 [assembly: System.Reflection.AssemblyTitle("MonsterForge")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.1.1")]
 
 internal sealed partial class ForgeWindow : Form
 {
@@ -38,7 +39,7 @@ internal sealed partial class ForgeWindow : Form
     {
         Text = "MonsterForge Studio";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        BackColor = Color.FromArgb(25, 26, 29);
+        BackColor = Color.FromArgb(16, 22, 25);
         AutoScaleMode = AutoScaleMode.None;
         StartPosition = FormStartPosition.Manual;
         using (var graphics = Graphics.FromHwnd(IntPtr.Zero)) dpi = graphics.DpiX / 96.0;
@@ -73,9 +74,24 @@ internal sealed partial class ForgeWindow : Form
         view.ZoomFactor = Math.Max(0.5, Math.Min(scale, 1));
     }
 
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    void SetWindowTheme(bool dark)
+    {
+        // Only this window. Older Windows versions can ignore the request.
+        int enabled = dark ? 1 : 0;
+        try {
+            if (DwmSetWindowAttribute(Handle, 20, ref enabled, sizeof(int)) != 0)
+                DwmSetWindowAttribute(Handle, 19, ref enabled, sizeof(int));
+        } catch (DllNotFoundException) { }
+          catch (EntryPointNotFoundException) { }
+    }
+
     protected override async void OnShown(EventArgs args)
     {
         base.OnShown(args);
+        SetWindowTheme(true);
         try {
             if (!File.Exists(Path.Combine(Root, "index.html")))
                 throw new FileNotFoundException("Поместите index.html рядом с MonsterForge.exe.");
@@ -120,7 +136,7 @@ internal sealed partial class ForgeWindow : Form
             };
             browser.NavigationCompleted += Navigated;
             browser.DownloadStarting += Download;
-            browser.WebMessageReceived += ReceiveWavs;
+            browser.WebMessageReceived += ReceiveMessage;
             await browser.AddScriptToExecuteOnDocumentCreatedAsync(
                 "if(window===window.top && location.href==='https://monsterforge.invalid/index.html')" +
                 "{window.forgeBatchAvailable=true;window.forgeBatchStream=true;}");
@@ -197,12 +213,16 @@ internal sealed partial class ForgeWindow : Form
         base.OnFormClosing(e);
     }
 
-    void ReceiveWavs(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    void ReceiveMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (e.Source != Home || browser.Source != Home || allowClose) return;
         string json;
         try { json = e.TryGetWebMessageAsString(); }
         catch (ArgumentException) { return; }
+        if (json == "forge-theme:dark" || json == "forge-theme:light") {
+            SetWindowTheme(json == "forge-theme:dark");
+            return;
+        }
         if (String.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith("{")) return;
         BeginInvoke(new Action(delegate { ExportWavs(json); }));
     }

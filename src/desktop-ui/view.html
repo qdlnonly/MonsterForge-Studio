@@ -2,9 +2,13 @@
 <!-- MonsterForge Studio | SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
      https://polyformproject.org/licenses/noncommercial/1.0.0
      Developed with AI assistance. Field recordings: Yellowstone National Park, National Park Service. -->
-<html lang="ru"><head>
+<html lang="ru" data-theme="dark"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MonsterForge</title><link rel="icon" href="data:image/png;base64,%%favicon%%">
+<script>
+// Read before the first paint. The desktop host and a standalone file may have separate storage.
+try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.dataset.theme='light'}catch{}
+</script>
 <style>%%styles%%</style></head>
 <body>
 <header>
@@ -12,6 +16,7 @@
 <button id="new" class="icon" title="Создать проект"><i i="addfile"></i></button>
 <button id="name" title="Переименовать проект"><b>Новый проект</b><i i="pen"></i></button>
 <span class="spacer"></span>
+<button id="themeToggle" class="icon" aria-label="Сменить тему"></button>
 <button id="undo" class="icon" title="Отменить · Ctrl + Z"><i i="undo"></i></button>
 <button id="redo" class="icon" title="Повторить · Ctrl + Y"><i i="redo"></i></button>
 <span class="sep"></span>

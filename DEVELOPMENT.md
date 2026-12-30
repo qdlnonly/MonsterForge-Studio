@@ -37,6 +37,7 @@ Set-Location MonsterForge-Studio
 | Настроить эмоции и дубли | [character.js](src/desktop-ui/character.js) преобразует копии слоёв, [takes-ui.js](src/desktop-ui/takes-ui.js) управляет выбором, прослушиванием и переносом. Аудио рассчитывается по требованию. |
 | Изменить кодирование WAV | [wave.js](src/desktop-dsp/wave.js) пишет RIFF, PCM16/24 и метки smpl, пересчитывает частоту и передаёт по одному файлу в оболочку. |
 | Изменить формат проекта | [files.js](src/desktop-ui/files.js) проверяет входные значения и загружает старые версии. [sounds.js](src/desktop-ui/sounds.js) переключает вкладки и переносит настройки. [wav-export.js](src/desktop-ui/wav-export.js) использует общий путь экспорта для одиночных и групповых WAV. |
+| Изменить оформление | [theme.css](src/desktop-ui/theme.css) задаёт палитру и цвета дорожек. [view.html](src/desktop-ui/view.html) читает локальный выбор до первой отрисовки, [start.js](src/desktop-ui/start.js) переключает тему без перезапуска звука. |
 | Изменить интеграцию с Windows | [Host.cs](src/desktop-host/Host.cs) управляет локальным окном WebView2 и диалогами. [WavBatch.cs](src/desktop-host/WavBatch.cs) проверяет формат и безопасно выбирает свободное имя в папке. Подробнее в [описании оболочки](src/desktop-host/README.md). |
 
 ## От жеста до WAV
@@ -90,6 +91,7 @@ python src/rev-qa/loop_check.py
 python src/rev-qa/sounds_check.py
 python src/rev-qa/fx_check.py
 python src/rev-qa/automation_check.py
+python src/rev-qa/theme_check.py
 ```
 
 Перед выпуском дополнительно проверь на слух пару до и после в `Examples/Effects/Showcase.forge`. В обычной Windows-сборке проверь выбор папки, отмену и повторное сохранение с существующим именем файла. Каждую копию программы распространяй вместе с [LICENSE](LICENSE) и [уведомлениями о сторонних материалах](THIRD_PARTY.md).

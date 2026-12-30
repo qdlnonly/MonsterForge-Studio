@@ -5,6 +5,20 @@ function knob(key,v,parent='#tools'){let inp=$(parent+' [data-key='+key+'] input
 const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 let orig=pcm.slice();
 await primeLive();test(liveNode instanceof AudioWorkletNode||liveNode instanceof ScriptProcessorNode,'live audio ready '+liveNode.constructor.name);
+{
+ const root=document.documentElement,b=$('#themeToggle'),prev=localStorage.getItem('mf-theme');
+ const from=root.dataset.theme,to=from==='dark'?'light':'dark';
+ const ink=getComputedStyle($('#right')).backgroundColor;
+ const project=stamp(),history=undoStack.length;
+ start();const playing=voice;
+ b.click();
+ test(root.dataset.theme===to&&localStorage.getItem('mf-theme')===to,'theme choice saved locally');
+ test(getComputedStyle($('#right')).backgroundColor!==ink&&b.getAttribute('aria-label')===b.title,'theme colors and accessible toggle');
+ test(playing===voice&&eq(pcm,orig)&&stamp()===project&&undoStack.length===history,'theme leaves audio and project untouched');
+ b.click();pause(true);
+ test(root.dataset.theme===from&&getComputedStyle($('#right')).backgroundColor===ink,'theme restored');
+ if(prev===null)localStorage.removeItem('mf-theme');else localStorage.setItem('mf-theme',prev)
+}
 const prior=localStorage.getItem(shelfKey);
 try{
   $('#library').click();$('#pathName').value='Новый тест';$('#storePath').requestSubmit();

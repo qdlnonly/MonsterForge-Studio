@@ -69,6 +69,8 @@ function drawTracks(){
  let scale=gesture?.scale||Math.max(2.5,Math.ceil(Math.max(...doc.layers.map(l=>l.duration+l.offset))*2.2)/2);
  for(let root of [$('#tracks'),$('#bigtracks')].filter(Boolean)){
   let big=root.id==='bigtracks',z=big?zoom:1,step=scale/z>10?3:scale/z>5?1:scale/z>2?.5:.2;
+  const palette=getComputedStyle(root);
+  const selectedColor=palette.getPropertyValue('--wave-selected').trim(),baseColor=palette.getPropertyValue('--wave-idle').trim();
   let ruler='';for(let j=0;j<scale-.06*scale/z;j+=step)ruler+='<span style="left:'+100*j/scale+'%">'+fmt(j,1)+'</span>';
   let w='calc((100% - var(--cap) - 7px) * '+z+' + var(--cap))';
   let row=doc.layers.map((l,i)=>{
@@ -78,7 +80,7 @@ function drawTracks(){
   root.innerHTML='<div class="board" style="width:'+w+'"><div class="ruler">'+ruler+'</div>'+row+'</div>';
   for(let el of root.querySelectorAll('.track')){
    let i=+el.dataset.i,l=doc.layers[i],c=el.querySelector('.clip');
-   wave(c.querySelector('canvas'),render(l),big?(i===doc.selected?'#ff8b59':'#a4a8ba'):(i===doc.selected?'#167663':'#7b869a'));
+   wave(c.querySelector('canvas'),render(l),i===doc.selected?selectedColor:baseColor);
    el.querySelector('.clipname').onclick=()=>{selectTrack(i);refresh()};
    el.querySelector('.unmute').onclick=()=>edit(()=>l.mute=!l.mute);
    el.querySelector('.delete').onclick=()=>edit(()=>{doc.layers.splice(i,1);if(doc.selected>i||doc.selected===doc.layers.length)doc.selected--});
