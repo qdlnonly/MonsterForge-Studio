@@ -9,16 +9,18 @@ try {
     }
     python src/desktop-ui/build.py
     if ($LASTEXITCODE -ne 0) {throw 'UI build failed'}
-    foreach ($example in 'examples','live-examples','cycle-examples','sounds-example','fx-example') {
+    foreach ($example in 'examples','live-examples','cycle-examples','sounds-example','fx-example','studio-example') {
         node "src/desktop-ui/$example.cjs"
         if ($LASTEXITCODE -ne 0) {throw "Example render failed: $example"}
     }
     Copy-Item -LiteralPath 'src/desktop-ui/Changes.wav' -Destination 'src/desktop-preview/Examples/Changes.wav'
     if ($Test) {
-        foreach ($script in 'voices-test.cjs','master-test.cjs','test.js','live-test.cjs','live-loop-test.cjs','seam-test.cjs','blend-test.cjs') {
+        foreach ($script in 'voices-test.cjs','master-test.cjs','master-automation-test.cjs','wave-test.cjs','test.js','live-test.cjs','live-loop-test.cjs','seam-test.cjs','blend-test.cjs') {
             node "src/desktop-dsp/$script"
             if ($LASTEXITCODE -ne 0) {throw "DSP test failed: $script"}
         }
+        node src/desktop-ui/character-test.cjs
+        if ($LASTEXITCODE -ne 0) {throw 'Character test failed'}
         node src/desktop-dsp/test.js --hybrid
         if ($LASTEXITCODE -ne 0) {throw 'Hybrid check failed'}
         if (-not $WebOnly) {

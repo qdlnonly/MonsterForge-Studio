@@ -5,7 +5,11 @@
   const SR = 24000, TAU = 2*PI;
   const value = (x,lo,hi,fallback=0) => Number.isFinite(x) ? min(hi,max(lo,x)) : fallback;
   const bands = [63,125,250,500,1000,2000,4000,8000];
-  const fresh = () => ({preset:"clean",amount:60,eq:Array(8).fill(0),gain:0});
+  const fresh = () => ({
+    preset:"clean",amount:60,eq:Array(8).fill(0),gain:0,
+    automation:{amount:[],gain:[],tone:[]},
+    normal:{mode:"off",target:-18,peak:-1}
+  });
 
   // Tail in milliseconds and maximum wet angle as a fraction of a quarter turn.
   // Echoes retain a direct voice, even at full strength.
@@ -30,10 +34,68 @@
   const presets = scenes.map(([id,name,hint]) => ({id,name,hint}));
   const lookup = new Map(scenes.map(s=>[s[0],s]));
   const sceneFor = s => lookup.get(s?.preset) || scenes[0];
-  const amount = s => value(s?.amount,0,100,60)*.01;
-  const active = s => !!(sceneFor(s)[4]*amount(s) || value(s?.gain,-18,6) ||
+  const curve = (s,k) => {
+    const points=s?.automation?.[k];
+    return Array.isArray(points) && points.length>=2 ? points : null;
+  };
+  const moving = points => points && points.some(p=>p[1]!==points[0][1]);
+  const wetOn = s => !!sceneFor(s)[4] &&
+    (curve(s,"amount")?.some(p=>p[1]>0) ?? value(s?.amount,0,100,60)>0);
+  const toneOn = s => curve(s,"tone")?.some(p=>p[1]!==0);
+  const processing = s => !!(wetOn(s) || toneOn(s) ||
+    (curve(s,"gain")?.some(p=>p[1]!==0) ?? value(s?.gain,-18,6)) ||
     bands.some((_,i)=>value(s?.eq?.[i],-12,12)));
-  const tailFrames = (s,loop=false) => loop||!amount(s)?0:sceneFor(s)[3]*24;
+  const normalMode = s => s?.normal?.mode==="peak" || s?.normal?.mode==="lufs" ? s.normal.mode : "off";
+  // Closing a loop must not change the last point when returning to one-shot.
+  function periodic(s) {
+    let copy;
+    for(const key of ["amount","gain","tone"]) {
+      const points=curve(s,key);
+      if(points && points[0][1]!==points.at(-1)[1]) {
+        copy ??= {...s.automation};
+        copy[key]=points.slice();
+        copy[key][points.length-1]=[1,points[0][1]];
+      }
+    }
+    return copy?{...s,automation:copy}:s;
+  }
+  const active = (s,loop=false) => processing(loop?periodic(s):s) || normalMode(s)!=="off";
+  function tailFrames(s,loop=false) {
+    if(loop) return 0;
+    const end=curve(s,"amount")?.at(-1)[1] ?? s?.amount;
+    return value(end,0,100,60)>0 ? sceneFor(s)[3]*24 : 0;
+  }
+
+  // The graph and renderer share the same exact, non-overshooting smoothstep.
+  function between(a,b,t) {
+    const u=(t-a[0])/(b[0]-a[0]);
+    return a[1]+(b[1]-a[1])*u*u*(3-2*u);
+  }
+  function at(points,t,defaultValue=0) {
+    if(!points || points.length<2) return defaultValue;
+    let a=0,b=points.length-1;
+    if(t<=points[a][0]) return points[a][1];
+    if(t>=points[b][0]) return points[b][1];
+    while(b-a>1) {
+      const m=(a+b)>>1;
+      if(t<points[m][0]) b=m; else a=m;
+    }
+    return between(points[a],points[b],t);
+  }
+  // Traverse each segment once. Negative indices warm the previous period.
+  // Positive indices past the dry clip hold the last value for the entire tail.
+  function reader(points,n) {
+    let k=1;
+    const end=points.length-1, span=max(1,n-1);
+    return i=>{
+      if(i<0) i=(i%n+n)%n;
+      if(i>=span) return points[end][1];
+      const t=i/span;
+      if(t<points[k-1][0]) k=1;
+      while(k<end && t>=points[k][0]) k++;
+      return between(points[k-1],points[k],t);
+    };
+  }
 
   // Normalized biquad coefficients, shared by rendering and the graph.
   function filter(type,f,q=1/Math.SQRT2,db=0) {
@@ -299,36 +361,76 @@
   }
 
   const balance={whisper:.72,radio:.74,robot:.88,phone:.84,spring:.81,shimmer:.90};
-  function process(pcm,settings,loop=false) {
-    if(!pcm.length || !active(settings)) return pcm;
+  // Avoid a power function per sample for moving curves. Interpolate between
+  // 1/256 dB steps (-18..+12 dB), keeping relative error below 3e-8.
+  const gains=Float64Array.from({length:30*256+2},(_,i)=>10**((i/256-18)/20));
+  function amplitude(db) {
+    const index=(db+18)*256, i=floor(index);
+    return gains[i]+(gains[i+1]-gains[i])*(index-i);
+  }
+  // Time-varying first-order shelf. The high and low gains are reciprocal,
+  // the response pivots at 1 kHz, and the integrator keeps its state as the
+  // corner moves, avoiding discontinuities from switching whole filters.
+  function tilt(x,points,n,pre) {
+    const read=moving(points)?reader(points,n):null, k=Math.tan(PI*1000/SR);
+    const fixed=10**(points[0][1]/20);
+    let z=0;
+    for(let i=0;i<x.length;i++) {
+      const a=read?amplitude(read(i-pre)):fixed, g=k*a;
+      const step=(x[i]-z)*g/(1+g), low=z+step;
+      z=low+step;
+      x[i]=low/a+(x[i]-low)*a;
+    }
+  }
+  function render(pcm,settings,loop) {
     const [kind,,,tail,depth]=sceneFor(settings);
-    const mix=depth*amount(settings), n=pcm.length;
+    const mixOn=wetOn(settings), tone=toneOn(settings), n=pcm.length;
     const eq=eqFilters(settings?.eq);
     const extra=tailFrames(settings,loop);
     // Warm up on the preceding portion of the very same loop. Time follows
     // the real output origin even when the pre-roll spans multiple periods.
-    const pre=loop?round((mix?max(140,tail*1.72):0)+(eq.length?210:0))*24:0;
+    const pre=loop?round((mixOn?max(140,tail*1.72):0)+(eq.length?210:tone?24:0))*24:0;
     const x=new Float32Array(pre+n+extra);
     x.set(pcm,pre);
     if(pre) for(let i=pre-1;i>=0;i--) x[i]=x[i+n];
-    if(mix) {
-      const wet=effect(x.slice(),kind,loop?n:0,pre);
+    if(mixOn) {
+      // Include the whole response in calibration even when the last amount
+      // drops to zero. This way muting a tail does not re-level earlier sound.
+      const input=new Float32Array(loop?x.length:n+tail*24);
+      input.set(x);
+      const wet=effect(input,kind,loop?n:0,pre);
       let dryEnergy=0,wetEnergy=0,dot=0;
       for(let i=pre;i<x.length;i++) {
         dryEnergy+=x[i]*x[i]; wetEnergy+=wet[i]*wet[i]; dot+=x[i]*wet[i];
       }
+      for(let i=x.length;i<wet.length;i++) wetEnergy+=wet[i]*wet[i];
       // One calibration per clip, before EQ and gain. This preserves pauses
       // and the level envelope without applying a compressor to every voice.
-      const a=cos(mix*PI*.5);
-      const b=sin(mix*PI*.5)*(balance[kind]||1)*min(kind==="whisper"?18:6,sqrt(dryEnergy/(wetEnergy+1e-30)));
-      const power=a*a*dryEnergy+b*b*wetEnergy;
-      const trim=sqrt((power+1e-30)/(max(.52*power,power+2*a*b*dot)+1e-30));
-      for(let i=0;i<x.length;i++) x[i]=(a*x[i]+b*wet[i])*trim;
+      const points=curve(settings,"amount");
+      const read=moving(points)?reader(points,n):null;
+      const fixed=value(points?.[0][1] ?? settings.amount,0,100,60);
+      const wetScale=min(kind==="whisper"?18:6,sqrt(dryEnergy/(wetEnergy+1e-30)));
+      let a,b,trim,last=-1;
+      for(let i=0;i<x.length;i++) {
+        const amount=read?read(i-pre):fixed;
+        if(amount!==last) {
+          last=amount;
+          const mix=depth*(amount*.01);
+          a=cos(mix*PI*.5);
+          b=sin(mix*PI*.5)*(balance[kind]||1)*wetScale;
+          const power=a*a*dryEnergy+b*b*wetEnergy;
+          trim=sqrt((power+1e-30)/(max(.52*power,power+2*a*b*dot)+1e-30));
+        }
+        x[i]=(a*x[i]+b*wet[i])*trim;
+      }
     }
     for(const node of eq) run(x,node);
-    const gain=10**(value(settings?.gain,-18,6)/20);
+    if(tone) tilt(x,curve(settings,"tone"),n,pre);
+    const points=curve(settings,"gain");
+    const read=moving(points)?reader(points,n):null;
+    const gain=10**(value(points?.[0][1] ?? settings.gain,-18,6)/20);
     for(let i=pre;i<x.length;i++) {
-      const v=x[i]*gain, a=abs(v);
+      const v=x[i]*(read?amplitude(read(i-pre)):gain), a=abs(v);
       if(a<=.825) x[i]=v;
       else {
         const z=(a-.825)/.1509999;
@@ -341,5 +443,91 @@
     }
     return pre?x.slice(pre):x;
   }
-  globalThis.MasterFX={fresh,presets,bands,active,response,tailFrames,process};
+
+  // ITU-R BS.1770 K-weighting at the actual sample rate, mono. Keep the
+  // high-pass numerator unscaled as defined for the RLB weighting stage.
+  function weighting(f,q,shelf) {
+    const k=Math.tan(PI*f/SR), k2=k*k, d=1+k/q+k2;
+    const hi=10**(3.999843853973347/20), mid=hi**.4996667741545416;
+    const taps=shelf ? [(hi+mid*k/q+k2)/d,2*(k2-hi)/d,(hi-mid*k/q+k2)/d] : [1,-2,1];
+    return [...taps,2*(k2-1)/d,(1-k/q+k2)/d];
+  }
+  const [b0,b1,b2,a1,a2]=weighting(1681.974450955533,.7071752369554196,true);
+  const [,,,r1,r2]=weighting(38.13547087602444,.5003270373238773,false);
+  function loudnessBlocks(x) {
+    // 400 ms windows, 100 ms hop. A shorter sound gets one estimate using
+    // its actual duration, with no silent padding and no fabricated repeats.
+    const hop=SR/10, short=x.length<4*hop;
+    const count=short?1:floor(x.length/hop), part=short?x.length:hop;
+    const energies=new Float64Array(count);
+    let p=0,q=0,r=0,s=0;
+    for(let j=0;j<count;j++) {
+      let sum=0;
+      for(let i=j*part,end=i+part;i<end;i++) {
+        const sample=x[i], k=sample*b0+p;
+        p=sample*b1-a1*k+q; q=sample*b2-a2*k;
+        const weighted=k+r;
+        r=-2*k-r1*weighted+s; s=k-r2*weighted;
+        sum+=weighted*weighted;
+      }
+      energies[j]=sum/max(1,part);
+    }
+    if(short) return energies;
+    for(let i=0;i<count-3;i++) energies[i]=(energies[i]+energies[i+1]+energies[i+2]+energies[i+3])*.25;
+    return energies.subarray(0,count-3);
+  }
+  function integrated(blocks,offsetDb=0) {
+    const gate=10**((-70+.691-offsetDb)/10);
+    let sum=0,count=0;
+    for(const e of blocks) if(e>gate) {sum+=e;count++;}
+    if(!count) return -Infinity;
+    const threshold=max(gate,.1*sum/count);
+    sum=0;count=0;
+    for(const e of blocks) if(e>threshold) {sum+=e;count++;}
+    return count?-.691+10*Math.log10(sum/count)+offsetDb:-Infinity;
+  }
+  function process(pcm,settings,loop=false,stats) {
+    if(loop) settings=periodic(settings);
+    const x=pcm.length && processing(settings)?render(pcm,settings,loop):pcm;
+    const mode=normalMode(settings);
+    if(mode==="off" && !stats) return x;
+    let peak=0;
+    for(let i=0;i<x.length;i++) peak=max(peak,abs(x[i]));
+    const beforePeak=20*Math.log10(peak);
+    const blocks=peak && (stats || mode==="lufs") ? loudnessBlocks(x) : [];
+    const beforeLUFS=integrated(blocks);
+    let appliedDb=0, limited=false, y=x, afterPeak=beforePeak;
+    if(peak && mode!=="off") {
+      const ceiling=value(settings.normal.peak,-12,-.5,-1);
+      const headroom=ceiling-beforePeak;
+      appliedDb=headroom;
+      if(mode==="lufs") {
+        const target=value(settings.normal.target,-30,-10,-18);
+        // Gain can move blocks across the absolute gate. Recheck that gate
+        // on the stored energies, then apply one constant gain to the PCM.
+        let wanted=Number.isFinite(beforeLUFS)?target-beforeLUFS:headroom;
+        for(let i=0;i<4;i++) {
+          const level=integrated(blocks,wanted);
+          if(!Number.isFinite(level) || abs(target-level)<.00001) break;
+          wanted+=target-level;
+        }
+        limited=wanted>headroom+1e-6 || (!Number.isFinite(beforeLUFS) && !Number.isFinite(integrated(blocks,headroom)));
+        appliedDb=min(wanted,headroom);
+      }
+      let factor=10**(appliedDb/20);
+      if(Math.fround(peak*factor)>10**(ceiling/20)) factor*=1-2**-24;
+      if(factor!==1) {
+        appliedDb=20*Math.log10(factor);
+        afterPeak=20*Math.log10(Math.fround(peak*factor));
+        y=x===pcm?new Float32Array(x.length):x;
+        for(let i=0;i<x.length;i++) y[i]=x[i]*factor;
+      }
+    }
+    if(stats) Object.assign(stats,{
+      beforeLUFS, afterLUFS:integrated(blocks,appliedDb),
+      beforePeak, afterPeak, appliedDb, limited
+    });
+    return y;
+  }
+  globalThis.MasterFX={fresh,presets,bands,active,response,tailFrames,at,process};
 })();

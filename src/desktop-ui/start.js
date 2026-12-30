@@ -14,11 +14,14 @@ $('#save').onclick=save;$('#open').onclick=()=>$('#import').click();
 $('#import').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 $('#audiofile').onchange=e=>{takeFile(e.target.files[0]);e.target.value=''};
 $('#export').onclick=exportAudio;
-$('#more').onclick=e=>popup(e.currentTarget,[['download','Текущий звук · WAV',exportAudio],['layers','Несколько звуков · WAV',exportSounds]]);
+$('#more').onclick=e=>popup(e.currentTarget,[['download','Текущий звук · WAV',exportAudio],['layers','Несколько звуков · WAV',exportSounds],...formatChoices()]);
+$('#status').onclick=e=>popup(e.currentTarget,formatChoices());
+$('#openTakes').onclick=()=>openTakes();
+setFormat(wavFormat);
 $('#help').onclick=guide;
 $('#effects').onclick=openEffects;
 $('#newVoices').onclick=()=>{family=family===-2?-1:-2;favorites=false;$('#q').value='';drawShelf();$('#shelf').scrollTop=0};
-$('#modal').oncancel=e=>{e.preventDefault();if(batchBusy){stopBatch();return}if(rack)finishEffects(false);else if(lab)finishLab(false);else closeModal()};
+$('#modal').oncancel=e=>{e.preventDefault();if($('#batchCancel')){$('#batchCancel').click();return}if(rack)finishEffects(false);else if(lab)finishLab(false);else closeModal()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#popover'))$('#popover').hidden=true});
 window.addEventListener('beforeunload',e=>{if(dirty()||lab&&labChanged()||rack&&effectsChanged()){e.preventDefault();e.returnValue=true}});
 window.addEventListener('keydown',e=>{

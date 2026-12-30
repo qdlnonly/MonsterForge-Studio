@@ -142,14 +142,14 @@ def scenario(s):
     sounds = snapshot(s)
     project = s.download("#save",".forge")
     file = json.loads(project.read_text(encoding="utf-8-sig"))
-    verify(file["version"]==6 and file["project"]["selectedSound"]==1, "Expected v6 project")
+    verify(file["version"]==7 and file["project"]["selectedSound"]==1, "Expected v7 project")
     verify(file["project"]["sounds"]==sounds, "Saved contents differ")
     s.click("#new")
     if s.box("#discard"):
         s.click("#discard")
     verify(s.js("projectSounds().length===1 && !MasterFX.active(doc.fx)"),"New project retained FX")
     upload(s,"#import",project)
-    wait_for(lambda:s.js("projectSounds().length===2 && doc.soundIndex===1"),"opening v6 project")
+    wait_for(lambda:s.js("projectSounds().length===2 && doc.soundIndex===1"),"opening v7 project")
     verify(snapshot(s)==sounds and s.js("!dirty()") and s.pcm16()==loop,"Loop roundtrip")
     cancel(s,loop)
     check_wav(s.download("#export",".wav"),loop,True)
@@ -157,7 +157,7 @@ def scenario(s):
     verify(s.js("active().preset===47 && !dirty()") and s.pcm16()==wet,"One-shot roundtrip")
     check_wav(s.download("#export",".wav"),wet,False)
     s.errors()
-    print("PASS 48 voices, cave tail, EQ, level, A/B, local/global undo, cancel, copy, loop, v6 and WAV")
+    print("PASS 48 voices, cave tail, EQ, level, A/B, local/global undo, cancel, copy, loop, v7 and WAV")
 
 
 if __name__=="__main__":

@@ -24,7 +24,7 @@ function usedTakes(){
 function save(){
  if(pending!==null)return;
  const recordings=Object.fromEntries([...usedTakes()].map(id=>[id,takes.get(id)]));
- let file=JSON.stringify({format:'MonsterForge Studio',version:6,project:projectData(),recordings});
+ let file=JSON.stringify({format:'MonsterForge Studio',version:7,project:projectData(),recordings});
  pending=stamp();download(doc.title,file,'.forge')
 }
 function audible(a){return a.some(n=>Math.abs(n)>.0001)}
@@ -36,7 +36,7 @@ function exportAudio(){
 function checkProject(data){
  const assert=c=>{if(!c)throw Error('Неверные данные проекта')};
  const num=(n,a,b)=>typeof n==='number'&&Number.isFinite(n)&&n>=a-.0000001&&n<=b+.0000001;
- assert(data?.format==='MonsterForge Studio'&&[1,2,3,4,5,6].includes(data?.version));
+ assert(data?.format==='MonsterForge Studio'&&[1,2,3,4,5,6,7].includes(data?.version));
  let p=data.project,assets=data.recordings;
  assert(p&&typeof p.title==='string'&&p.title.length<=65);
  let result=new Map();assert(assets&&typeof assets==='object'&&!Array.isArray(assets)&&Object.keys(assets).length<=assetLimit);
@@ -109,7 +109,23 @@ function checkProject(data){
    const f=s.fx;
    assert(f&&MasterFX.presets.some(item=>item.id===f.preset)&&num(f.amount,0,100)&&num(f.gain,-18,6));
    assert(Array.isArray(f.eq)&&f.eq.length===MasterFX.bands.length&&f.eq.every(db=>num(db,-12,12)));
-   Object.assign(fx,{preset:f.preset,amount:f.amount,gain:f.gain,eq:f.eq.slice()})
+   Object.assign(fx,{preset:f.preset,amount:f.amount,gain:f.gain,eq:f.eq.slice()});
+   if(data.version>=7){
+    const n=f.normal;
+    assert(n&&['off','lufs','peak'].includes(n.mode)&&num(n.target,-30,-10)&&num(n.peak,-12,-.5));
+    Object.assign(fx.normal,{mode:n.mode,target:n.target,peak:n.peak});
+    for(const [key,min,max] of [['amount',0,100],['gain',-18,6],['tone',-12,12]]){
+     const points=f.automation?.[key];
+     assert(Array.isArray(points)&&points.length<=64);
+     if(!points.length)continue;
+     assert(points.length>=2&&points[0]?.[0]===0&&points.at(-1)?.[0]===1);
+     let last=-1;
+     for(const pt of points){
+      assert(Array.isArray(pt)&&pt.length===2&&num(pt[0],0,1)&&pt[0]>last&&Number.isFinite(pt[1])&&pt[1]>=min&&pt[1]<=max);
+      last=pt[0];fx.automation[key].push(pt.slice())
+     }
+    }
+   }
   }
   return {name:s.name,fx,...readSound(s)}
  });
@@ -162,7 +178,9 @@ function guide(){
  '<p><b>5. Замкни звук.</b> Открой «Цикл». Выбери «Ровный гул» для фона или «Мой жест» для своей фразы. Сравни «До» и «Слушать стык». Слева виден конец, справа начало. Раздвинь ручки для мягкого возврата. «Авто» подбирает ширину. На вкладке «Кривые» можно изменить каждую форму отдельно. Клавиша L меняет только повтор прослушивания.</p>'+
  '<p><b>6. Собери звуки существа.</b> Дай звуку имя клавишей F2. «Новый звук» сохранит тембр и запись, а «Дублировать» скопирует все слои. Для переноса отдельных частей открой нужную вкладку и нажми «Взять из звука». «Все WAV» сохранит каждый выбранный звук отдельным файлом.</p>'+
  '<p><b>7. Добавь обработку.</b> Нажми F. «Эффекты и EQ» меняют весь звук. Выбери эффект, настрой его силу, подними или опусти точки на графике и сравни с вариантом «Без обработки». При записи мышью слышен чистый голос. Готовая обработка звучит при воспроизведении.</p>'+
- '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.0 · Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
+ '<p><b>8. Нарисуй обработку.</b> В окне эффектов выбери «Автоматизация и нормализация». Меняй силу эффекта, громкость и яркость по времени. «По LUFS» выровняет громкость, «По пику» задаст максимум.</p>'+
+ '<p><b>9. Получи несколько исполнений.</b> Над шкалой выбери «Эмоции и дубли». Прослушай эмоции, отметь понравившиеся дубли и добавь их в проект или сразу запиши в WAV. Формат меняется по стрелке у «Экспорт WAV».</p>'+
+ '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.1.0 · Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
  '<details><summary>Слои, клавиши и файлы</summary><p>Потяни слой за середину, чтобы сдвинуть его. Края меняют длину. Верхние углы и точки изгиба задают плавный вход и выход. «Развернуть» откроет масштаб и точные значения.</p><p>W — записать нарастание напора. A — сравнить с исходным тембром. 1–4 — выбрать вариант, R — обновить предложения. Ctrl + S сохраняет .forge вместе с жестами и записями. Ctrl + E экспортирует WAV.</p></details>'+
  '<details><summary>Полевые записи и авторы</summary><p>Yellowstone National Park · National Park Service, Public Domain. Коллекция Sound Library. Источники и фрагменты указаны в файле SOURCES.md.</p><p>Shan Burson — бизон, вапити, лисица, журавль, казарка. Dan Bergum — фырканье гризли. David Restivo — ворон. Neal Herbert — лягушки. Jennifer Jerrett, NPS и MSU Acoustic Atlas — рык гризли, волки, койот, гагара.</p></details>')
 }

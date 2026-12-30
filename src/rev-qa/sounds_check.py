@@ -119,7 +119,7 @@ def make_source(s):
     stop(s)
     s.drag("#pad",[(.12+.72*i/27, .73-.49*math.sin(math.pi*i/27)) for i in range(28)], .032)
     wait_for(lambda:s.js("active().drawn"),"mouse recording")
-    # Import our own freshly exported sound so v6 must embed a real custom take.
+    # Import our own freshly exported sound so v7 must embed a real custom take.
     seed = s.download("#export",".wav")
     check_wav(seed,s.pcm16(),False)
     seed=seed.rename(seed.with_name("Запись животного.wav"))
@@ -212,7 +212,7 @@ def scenario(s):
     project=s.download("#save",".forge")
     file=json.loads(project.read_text(encoding="utf-8-sig"))
     data=file["project"]
-    verify(file["version"]==6 and data["selectedSound"]==1,"Version or saved selection mismatch")
+    verify(file["version"]==7 and data["selectedSound"]==1,"Version or saved selection mismatch")
     verify(data["sounds"]==sounds and [a["name"] for a in sounds]==list(NAMES),"Saved sound order or content mismatch")
     material=s.js("takes.get("+json.dumps(source["recording"])+").data")
     verify(file["recordings"][source["recording"]]["data"]==material,"Embedded take mismatch")
@@ -221,7 +221,7 @@ def scenario(s):
         s.click("#discard")
     verify(s.js("projectSounds().length===1"),"New project did not reset the sound list")
     upload(s,"#import",project)
-    wait_for(lambda:s.js("projectSounds().length===3"),"opening v6 document")
+    wait_for(lambda:s.js("projectSounds().length===3"),"opening v7 document")
     verify(s.js("doc.soundIndex===1 && !dirty()") and snapshot(s)==sounds,"Project roundtrip or selection mismatch")
     wavs={}
     for index in (0,2,1):
@@ -242,7 +242,7 @@ def scenario(s):
             verify(z.read(name)==expected_wav,"Single vs batch WAV mismatch: "+name)
     verify(s.js("!dirty() && doc.soundIndex===1") and snapshot(s)==sounds,"Batch changed document")
     s.errors()
-    print("PASS 3 named sounds, 6 copy modes, clone, v6, custom take, playback, WAVs and ZIP")
+    print("PASS 3 named sounds, 6 copy modes, clone, v7, custom take, playback, WAVs and ZIP")
 
 
 if __name__=="__main__":

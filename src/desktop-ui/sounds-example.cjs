@@ -11,7 +11,7 @@ const ctx = vm.createContext({window:{addEventListener(){}},structuredClone,Text
   Math,Number,Float32Array,Float64Array,Int16Array,Uint8Array});
 const run = code => vm.runInContext(code,ctx);
 for(const name of ["../desktop-dsp/dsp.js","../desktop-dsp/color.js","../desktop-dsp/live.js",
-  "../desktop-dsp/seam.js","../desktop-dsp/master.js","state.js","cycle-model.js","editor.js","files.js","sounds.js","wav-export.js","creature.js"]) {
+  "../desktop-dsp/seam.js","../desktop-dsp/master.js","../desktop-dsp/wave.js","state.js","cycle-model.js","editor.js","files.js","sounds.js","wav-export.js","creature.js"]) {
   vm.runInContext(read(name),ctx,{filename:name});
 }
 const data=ctx.dragonExample();

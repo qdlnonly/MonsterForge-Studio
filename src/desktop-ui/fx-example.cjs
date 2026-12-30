@@ -1,5 +1,5 @@
 "use strict";
-// Generate the two release files through Studio's actual v6 mixer and exporter.
+// Generate the two release files through Studio's actual v7 mixer and exporter.
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(path.resolve(__dirname,p),"utf8");
@@ -8,7 +8,7 @@ const LIB=JSON.parse(read("../desktop-preview/index.html").split("const LIB=")[1
 const ctx=vm.createContext({window:{addEventListener(){}},structuredClone,TextEncoder,atob,btoa,LIB,
   Math,Number,Float32Array,Float64Array,Int16Array,Uint8Array});
 for(const name of ["../desktop-dsp/dsp.js","../desktop-dsp/color.js","../desktop-dsp/live.js",
-  "../desktop-dsp/seam.js","../desktop-dsp/master.js","state.js","cycle-model.js",
+  "../desktop-dsp/seam.js","../desktop-dsp/master.js","../desktop-dsp/wave.js","state.js","cycle-model.js",
   "editor.js","files.js","sounds.js","wav-export.js"]) {
   vm.runInContext(read(name),ctx,{filename:name});
 }
@@ -20,7 +20,7 @@ const layer=(preset,action,duration,path,params)=>{
 };
 const sound=(name,layers,preset="clean",amount=60,eq=Array(8).fill(0),gain=0,seam=false)=>({
   name,layers:structuredClone(layers),selected:0,seam,seamAuto:true,seamMs:320,
-  fx:{preset,amount,eq,gain}
+  fx:{...ctx.MasterFX.fresh(),preset,amount,eq,gain}
 });
 
 // Two comparison pairs are exact copies down to the seed and source clips.
@@ -79,7 +79,7 @@ const sounds=[
   sound("07 Из глубины · цикл",abyss,"deep",69,[-1,3,1,-1,0,-3,-4,-5],0,true),
   sound("08 Звёздный скат · сияние",sky,"shimmer",61,[-2,-1,2,1,0,-1,-3,-4],-4)
 ];
-const data={format:"MonsterForge Studio",version:6,recordings:{},
+const data={format:"MonsterForge Studio",version:7,recordings:{},
   project:{title:"Голоса и пространство",selectedSound:0,sounds}};
 const text=JSON.stringify(data);
 const [validated]=ctx.checkProject(JSON.parse(text));

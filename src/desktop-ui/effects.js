@@ -15,9 +15,9 @@ const dbLabel=x=>(x>0?'+':'')+String(x).replace('.',',');
 const fxName=f=>MasterFX.presets.find(p=>p.id===f.preset);
 function effectsChanged(){return JSON.stringify(doc.fx)!==JSON.stringify(rack.fx)}
 function drawEffectsButton(){
- const b=$('#effects'),on=MasterFX.active(doc.fx);
+ const b=$('#effects'),on=MasterFX.active(doc.fx,doc.seam);
  b.classList.toggle('hasFx',on);
- b.title='Эффекты и эквалайзер · F'+(on?' · '+fxName(doc.fx).name+' · '+doc.soundName:'')
+ b.title='Эффекты, эквалайзер, автоматизация и нормализация · F'+(on?' · '+fxName(doc.fx).name+' · '+doc.soundName:'')
 }
 function openEffects(){
  if(rack||stroke||gesture||lab)return;
@@ -26,9 +26,9 @@ function openEffects(){
  pause(true);
  rack={fx:copy(doc.fx),dry:dryMix(doc.layers),bypass:false,back:[],redo:[],frame:0,entry:null,resume,oldpos};
  const icons=['minus','layers','cube','right','loop','sound','sliders','power','copy','start','heart','signal','growl','grid','curve','breath'];
- modal('Эффекты и эквалайзер',
+ modal('Эффекты и громкость',
  '<div id="fxScopeName">'+I('layers',16)+'<b>'+esc(doc.soundName)+'</b><span>Все слои вместе</span></div>'+
- '<div class="fxColumns"><section class="fxScene"><div class="fxHeading row"><h3>Эффект</h3><span class="spacer"></span><button id="fxClear" title="Отключить эффект и сбросить EQ и уровень">'+I('reset',14)+'Сбросить всё</button></div>'+
+ automationPanel()+'<div class="fxColumns"><section class="fxScene"><div class="fxHeading row"><h3>Эффект</h3><span class="spacer"></span><button id="fxClear" title="Сбросить эффект, кривые, EQ и нормализацию">'+I('reset',14)+'Сбросить всё</button></div>'+
  '<div id="fxChoices">'+MasterFX.presets.map((p,i)=>'<button data-fx="'+p.id+'" title="'+esc(p.hint)+'">'+I(icons[i]||'signal',15)+p.name+'</button>').join('')+'</div>'+
  '<p id="fxHint"></p><label class="fxSlider"><b>Сила</b><input type="range" id="fxAmount" min="0" max="100" step="1"><output></output></label></section>'+
  '<section class="fxBands"><div class="fxHeading row"><h3>Эквалайзер</h3><span class="spacer"></span><select id="eqPreset" aria-label="Пресет эквалайзера">'+eqScenes.map((a,i)=>'<option value="'+i+'">'+a[0]+'</option>').join('')+'<option value="-1" disabled>Свой</option></select><button id="eqZero" class="icon" title="Выровнять эквалайзер">'+I('reset',17)+'</button></div>'+
@@ -56,20 +56,23 @@ function openEffects(){
  $('#fxWave').onpointerdown=e=>{
   const box=e.currentTarget.getBoundingClientRect();seek(clamp((e.clientX-box.left)/box.width,0,.999)*pcm.length/sr)
  };
- bindEqPlot();
- rack.observer=new ResizeObserver(()=>{if(rack){drawEQ();drawFxWave()}});
- rack.observer.observe($('#eqPlot'));
+ bindEqPlot();bindAutomation();
+ rack.observer=new ResizeObserver(()=>{if(rack){drawEQ();drawFxWave();drawAutomation()}});
+ rack.observer.observe($('#eqPlot'));rack.observer.observe($('#fxPlot'));
  updateFxControls();listenEffects(false);playIcon();paused=Math.min(oldpos,pcm.length/sr);if(resume)start(paused);else updateTime()
 }
 function drawFxWave(){wave($('#fxWave canvas'),pcm,rack.bypass?'#c2cacb':'#9aeac7')}
 function effectsPosition(t,d){
  if(!$('#fxTime'))return;
+ $('#fxCursor').style.left=(38+clamp(t*sr/rack.dry.length,0,1)*($('#fxPlot').clientWidth-54))+'px';
  $('#fxTime').textContent=fmt(t)+' / '+fmt(d)+' с';
  $('#fxWave i').style.left=clamp(100*t/d,0,100)+'%'
 }
 function listenEffects(restart){
  const t=position(),playing=!!voice;
- pcm=rack.bypass?rack.dry:MasterFX.process(rack.dry,rack.fx,doc.seam);
+ const stats={};
+ pcm=rack.bypass?rack.dry:MasterFX.process(rack.dry,rack.fx,doc.seam,stats);
+ updateMeters(stats);
  if(restart)start(0);
  else if(playing)start(t%(pcm.length/sr));
  else paused=Math.min(paused,pcm.length/sr);
@@ -83,10 +86,13 @@ function updateFxControls(){
  const f=rack.fx,p=fxName(f);
  for(const b of $$('#fxChoices button'))b.ariaPressed=b.dataset.fx===p.id;
  $('#fxHint').textContent=p.hint;
- $('#fxAmount').disabled=p.id==='clean';
+ $('#fxAmount').disabled=p.id==='clean'||!!f.automation.amount.length;
+ $('#fxGain').disabled=!!f.automation.gain.length;
  for(const [id,value,unit] of [['fxAmount',f.amount,' %'],['fxGain',f.gain,' дБ']]){
   const el=$('#'+id);el.value=value;rangeStyle(el);
-  el.nextElementSibling.textContent=el.disabled?'—':(id==='fxGain'?dbLabel(value):value)+unit
+  const auto=f.automation[id==='fxGain'?'gain':'amount'].length>0;
+  el.parentElement.title=auto?'Управляется кривой на вкладке «Автоматизация и нормализация»':'';
+  el.nextElementSibling.textContent=auto?'Кривая':el.disabled?'—':(id==='fxGain'?dbLabel(value):value)+unit
  }
  $('#eqPreset').value=String(eqScenes.findIndex(a=>a[1].every((v,i)=>v===f.eq[i])));
  $$('#eqSliders input').forEach((el,i)=>{
@@ -96,7 +102,7 @@ function updateFxControls(){
  $('#fxDry').ariaPressed=rack.bypass;$('#fxDry').classList.toggle('on',rack.bypass);
  $('#fxLoop').classList.toggle('on',looping);$('#fxLoop').ariaPressed=looping;
  $('#fxScopeName span').textContent=rack.bypass?'Чистый микс для сравнения':doc.seam?'Все слои · бесшовный цикл':'Все слои вместе';
- drawEQ()
+ drawEQ();updateAutomation()
 }
 function fxEdit(fn){
  if(!rack.entry)rack.entry=copy(rack.fx);

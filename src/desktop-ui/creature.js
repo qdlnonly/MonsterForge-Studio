@@ -119,5 +119,5 @@ sound("Зов",false,
     bend:[-1,1,-4,1,4,3,3,-2,-4],amp:[29,39,20,90,112,119,125,111,68],fo:.44
   })
 );
-return {format:"MonsterForge Studio",version:6,project:{title,selectedSound:0,sounds},recordings:{}}
+return {format:"MonsterForge Studio",version:7,project:{title,selectedSound:0,sounds},recordings:{}}
 }

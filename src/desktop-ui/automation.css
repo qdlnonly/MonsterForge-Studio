@@ -1,0 +1,26 @@
+.fxTabs{gap:4px;padding-bottom:12px}
+.fxTabs button,.fxPick button,.fxShape button{font-size:13px;border:1px solid #395249;background:#243831;color:#bddace;height:32px;padding:0 12px;gap:7px;white-space:nowrap}
+.fxTabs button{border-radius:8px;font-size:14px}
+.fxTabs button:hover:not(:disabled),.fxPick button:hover:not(:disabled),.fxShape button:hover:not(:disabled){background:#35594a;color:#ecfff8}
+.fxTabs [aria-pressed=true],.fxPick [aria-pressed=true]{background:#98e6c1;border-color:#98e6c1;color:#113e2d;font-weight:600}
+.fxTabs .used:after,.fxPick .used:after{content:'';background:currentColor;border-radius:8px;width:6px;height:6px}
+#fxAutoPanel{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:22px;border-top:1px solid #364942;padding-top:12px}
+#fxAutoPanel section{min-width:0}
+#fxSceneList{background:#233a33;color:#d7e9e1;border:1px solid #455e53;height:31px;border-radius:7px;padding:0 8px;min-width:163px;font-size:13px}
+.fxPick,.fxShape{gap:5px}
+.fxShape button,.fxPick button{padding-inline:10px}
+#fxPlot{position:relative;background:linear-gradient(110deg,#102322,#0c1a19);border-radius:10px;overflow:hidden;border:1px solid #36574d;height:clamp(182px,28vh,290px);margin:12px 0}
+#fxLine{width:100%;height:100%;cursor:crosshair;touch-action:none}
+#fxCursor{position:absolute;top:14px;bottom:24px;width:1px;background:#ffc495;pointer-events:none}
+#fxAutoPanel p{color:#c6ddd1;font-size:13px;line-height:1.45;margin:12px 0 3px}
+#fxAutoPanel small,#fxCoord{color:#a7c5b7;font-size:12px;font-variant-numeric:tabular-nums}
+#fxAutoPanel #normalHint{margin:15px 0 10px;min-height:42px}
+#fxAutoPanel .fxSlider{height:40px}
+#fxAutoPanel .fxSlider b{width:34px}
+#fxAutoPanel .fxSlider output{min-width:71px}
+#fxMeters{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:14px;gap:9px 5px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;border-radius:10px;background:#10221f;color:#b8d3c7;margin-top:12px}
+#fxMeters :nth-child(3n+1){text-align:left}
+#fxMeters b{font-weight:600;color:#f0f8f2}
+#fxMeters b:nth-child(3n){color:#9eebc5}
+#fxAutoPanel .warn{color:#ffc092}
+@media(max-height:755px){#fxPlot{height:clamp(164px,26vh,200px)}.fxTabs{padding-bottom:8px}#fxAutoPanel{padding-top:8px}#fxMeters{margin-top:7px;padding:10px}}

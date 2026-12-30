@@ -1,3 +1,4 @@
+setFormat(0);
 let tests=0;function test(c,t){if(!c)throw Error(t);tests++}
 function wait(n=50){return new Promise(ok=>setTimeout(ok,n))}
 function knob(key,v,parent='#tools'){let inp=$(parent+' [data-key='+key+'] input');inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -160,14 +161,14 @@ await loadFile(new File([JSON.stringify(bad)],'x.forge'));test(eq(pcm,rel),'inva
  $('#deleteSound').click();$('#removeSound').click();test(projectSounds().length===2&&doc.soundName==='Погоня','remove');
  $('#undo').click();test(doc.soundName==='Атака'&&eq(now,pcm),'undo remove');$('#redo').click();
  save();const multi=JSON.parse(await fileA.text());
- test(multi.version===6&&multi.project.sounds.length===2&&Object.keys(multi.recordings).length===1,'recording unique to inactive sound saved');
- await loadFile(fileA);test(!dirty()&&doc.soundIndex===1&&eq(now,pcm),'v6 loaded');
- switchSound(0);test(!dirty()&&eq(rel,pcm),'v6 first sound without dirty');
+ test(multi.version===7&&multi.project.sounds.length===2&&Object.keys(multi.recordings).length===1,'recording unique to inactive sound saved');
+ await loadFile(fileA);test(!dirty()&&doc.soundIndex===1&&eq(now,pcm),'v7 loaded');
+ switchSound(0);test(!dirty()&&eq(rel,pcm),'v7 first sound without dirty');
  test(eq(soundBytes(projectSounds()[1]),Seam.wav(wav(now))),'nonactive sound own seam');
  const stems=wavStems([{name:'Рык?'},{name:'Рык*'},{name:'Рык- (2)'}]);
  test(new Set(stems).size===3&&stems[1].endsWith('(2)'),'safe unique names');
  const more=copy(multi);more.project.sounds[1].name='дыхание';let invalid=false;try{checkProject(more)}catch{invalid=true}
- test(invalid,'invalid v6 rejected');
+ test(invalid,'invalid v7 rejected');
  $('#exportSounds').click();$('#selectSounds').click();test($('#batchStart').disabled,'empty export selection');
  $('.batchCheck').click();test(!$('#batchStart').disabled&&$('#selectSounds').indeterminate,'partial selection');
  $('#batchStart').click();$('#batchCancel').click();await wait();
@@ -230,12 +231,16 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  $('#export').click();test(eq(bytesOut,wav(edited)),'wet WAV exact');
  $('#seam').click();test(pcm.length===cleanMix.length&&audible(pcm),'no extended loop');
  save();let v6=JSON.parse(await fileA.text());const cycled=pcm.slice();
- await loadFile(fileA);test(active().preset===47&&eq(pcm,cycled)&&doc.fx.eq[0]===-8,'reload v6');
+ await loadFile(fileA);test(active().preset===47&&eq(pcm,cycled)&&doc.fx.eq[0]===-8,'reload FX');
  for(const [key,value] of [['eq',[13,0,0,0,0,0,0,0]],['preset','bad'],['gain',9],['amount',101]]){
   let x=copy(v6),failed=false;x.project.sounds[0].fx[key]=value;
   try{checkProject(x)}catch{failed=true}
   test(failed,'reject invalid '+key)
  }
+ const legacy6=copy(v6);legacy6.version=6;
+ delete legacy6.project.sounds[0].fx.normal;delete legacy6.project.sounds[0].fx.automation;
+ const old6=checkProject(legacy6)[0];
+ test(old6.fx.normal.mode==='off'&&!old6.fx.automation.amount.length&&eq(cycled,soundMix(soundData(old6))),'preserve v6 FX and sound');
  const prev=copy(v6);prev.version=5;delete prev.project.sounds[0].fx;
  const old=checkProject(prev)[0];test(!MasterFX.active(old.fx),'neutral migration v5');
  $('#addSound').click();$('#confirmSound').click();test(!MasterFX.active(doc.fx),'new sound dry');
@@ -243,5 +248,64 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  test(doc.fx.preset==='cave'&&doc.fx!==doc.others[0].fx&&doc.fx.eq!==doc.others[0].fx.eq&&!doc.seam,'independent rack transfer');
  const a=projectSounds();test(eq(soundBytes(a[0]),Seam.wav(wav(cycled))),'nonactive wet WAV exact');
  $('#new').click();if($('#discard'))$('#discard').click();test(eq(cleanSignal,pcm),'neutral still exact')
+}
+{
+ const before=stamp();
+ $('#effects').click();$('[data-fx=cave]').click();$('#fxAutomate').click();
+ $('[data-lane=amount]').click();$('[data-shape="3"]').click();pause(true);
+ test(!$('#fxAutoPanel').hidden&&rack.fx.automation.amount.length===3&&$('#fxAmount').disabled,'effect curve overrides knob');
+ test(pcm.length===orig.length,'end of envelope silences tail');
+ $('[data-lane=gain]').click();$('[data-shape="1"]').click();
+ $('[data-lane=tone]').click();$('[data-shape="4"]').click();
+ $('[data-normal=lufs]').click();pause(true);
+ const wet=pcm.slice();
+ test(!$('#normalTarget').disabled&&$('#fxGain').disabled&&$('#fxMeters b').textContent!=='—','loudness display');
+ $('#fxDry').click();test(eq(pcm,orig),'dry auto bypass');
+ $('#fxDry').click();pause(true);test(eq(pcm,wet),'audition repeatable');
+ fxMove(false);test(rack.fx.normal.mode==='off','undo normal');
+ fxMove(true);$('#fxApply').click();pause(true);
+ test(eq(pcm,wet)&&stamp()!==before,'apply automation');
+ save();const v7=JSON.parse(await fileA.text());
+ test(v7.version===7&&v7.project.sounds[0].fx.normal.mode==='lufs','v7 saved');
+ await loadFile(fileA);test(eq(pcm,wet)&&!dirty(),'automation survives load');
+ for(const change of [f=>f.normal.peak=1,f=>f.normal.mode='error',f=>f.normal.target=-100,
+   f=>f.automation.tone=[[0,0],[.5,4],[.5,1],[1,1]],f=>f.automation.amount=[[0,0],[1,101]],
+   f=>f.automation.gain=[[.1,0],[1,0]],f=>f.automation=null]){
+  const broken=copy(v7);change(broken.project.sounds[0].fx);let fails=false;
+  try{checkProject(broken)}catch{fails=true}test(fails,'reject invalid v7')
+ }
+ const saved=stamp();
+ $('#openTakes').click();test($$('.takePreview').length===10&&$$('[data-emotion]').length===9,'all emotions and 10 takes');
+ $('[data-emotion=fear]').click();$('#applyEmotion').click();pause(true);
+ test(stamp()!==saved&&!eq(pcm,wet)&&doc.fx.normal.mode==='lufs','emotion transforms source with FX');
+ $('#undo').click();test(stamp()===saved&&eq(pcm,wet),'undo emotion');
+ $('#openTakes').click();$('#takeCount').value=20;$('#takeCount').onchange();
+ test($$('.takePreview').length===20,'20 takes');
+ $('#allTakes').click();test($('#addTakes').disabled&&$('#exportTakes').disabled,'clear selection');
+ for(const i of [1,3])$$('#takeList input')[i].click();
+ $('#addTakes').click();test(projectSounds().length===3&&doc.soundIndex===1&&doc.soundName.endsWith('02'),'select takes');
+ const list=projectSounds();test(eq(soundMix(list[0]),wet)&&!eq(soundMix(list[1]),soundMix(list[2])),'original intact and variants audible');
+ $('#undo').click();test(stamp()===saved&&doc.others.length===0,'undo entire series');
+ $('#seam').click();pause(true);const loopMark=stamp();
+ $('#openTakes').click();test($('[data-vary=timing]').disabled,'loop timing fixed');
+ $('#allTakes').click();$$('#takeList input')[0].click();$$('#takeList input')[1].click();$('#exportTakes').click();
+ test($$('.batchCheck').length===2,'export selected drafts');
+ const draftNames=$$('.soundRow label span').map(e=>e.title).join();
+ $('#batchCancel').click();test($$('#takeList input:checked').length===2,'cancel export restores selection');
+ $('#exportTakes').click();test($$('.soundRow label span').map(e=>e.title).join()===draftNames,'same drafts on re-entry');
+ $('#batchFormat').value=3;$('#batchFormat').onchange();$('#batchNorm').value='peak';$('#batchNorm').onchange();
+ $('#batchPeak').value=-6;$('#batchPeak').onchange();
+ test(batchSound(soundData(doc)).fx.normal.peak===-6&&doc.fx.normal.peak===-1,'temporary batch settings');
+ if(window.chrome?.webview){
+  const done=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
+  $('#batchStart').click();const result=await Promise.race([done,wait(15000)]);
+  test(result?.status==='saved'&&result.count===2&&!batchBusy,'48/24 native streamed drafts')
+ }else{$('#batchCancel').click();$('#dismiss').click()}
+ test(stamp()===loopMark,'export leaves source intact');
+ $('#export').click();
+ const header=new DataView(bytesOut.buffer,bytesOut.byteOffset);
+ test(header.getUint32(24,true)===48000&&header.getUint16(34,true)===24&&header.getUint32(40,true)===pcm.length*6,'48/24 loop WAV');
+ test(header.getUint32(bytesOut.length-12,true)===pcm.length*2-1,'48k loop end');
+ setFormat(0);$('#new').click();if($('#discard'))$('#discard').click()
 }
 pause(true);document.title='DONE '+tests+' PCM '+pcm.length+' ctx '+ctx.state

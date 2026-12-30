@@ -9,7 +9,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyProduct("MonsterForge")]
 [assembly: System.Reflection.AssemblyTitle("MonsterForge")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.1.0")]
 
 internal sealed partial class ForgeWindow : Form
 {
@@ -20,6 +22,8 @@ internal sealed partial class ForgeWindow : Form
     CoreWebView2 browser;
     bool ready, allowClose;
     bool exportingWavs, closeAfterExport;
+    readonly WavBatch.Transfer wavs = new WavBatch.Transfer();
+    readonly Timer packetTimeout = new Timer { Interval = 90000 };
     double dpi;
 
     [STAThread]
@@ -49,6 +53,11 @@ internal sealed partial class ForgeWindow : Form
         view.DefaultBackgroundColor = BackColor;
         Controls.Add(view);
         view.Resize += delegate { FitPage(); };
+        packetTimeout.Tick += delegate {
+            packetTimeout.Stop();
+            if (!exportingWavs) wavs.Clear();
+        };
+        FormClosed += delegate { packetTimeout.Dispose(); wavs.Dispose(); };
 #if SELFTEST
         WindowState = FormWindowState.Normal;
         ShowInTaskbar = false;
@@ -114,7 +123,7 @@ internal sealed partial class ForgeWindow : Form
             browser.WebMessageReceived += ReceiveWavs;
             await browser.AddScriptToExecuteOnDocumentCreatedAsync(
                 "if(window===window.top && location.href==='https://monsterforge.invalid/index.html')" +
-                "window.forgeBatchAvailable=true;");
+                "{window.forgeBatchAvailable=true;window.forgeBatchStream=true;}");
             if (IsDisposed) return;
             // Several exports may follow one another. Each still goes through AskPath.
             browser.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs e) {
@@ -206,23 +215,29 @@ internal sealed partial class ForgeWindow : Form
             return;
         }
         exportingWavs = true;
+        packetTimeout.Stop();
+        bool more = false;
         int count = 0;
         string folder = "", status = "error", error = null;
         try {
-            // Validate the entire batch before opening the picker or writing any files.
-            var clips = await Task.Run(() => WavBatch.Read(json));
+            // Validate and stage one packet at a time outside the UI thread.
+            var clips = await Task.Run(() => wavs.Receive(json));
             if (clips == null || IsDisposed || browser.Source != Home) return;
-            folder = ChooseWavFolder();
-            if (String.IsNullOrEmpty(folder)) {
-                status = "cancelled";
+            if (clips.Length == 0) {
+                more = true;
             } else {
-                await Task.Run(delegate {
-                    foreach (var clip in clips) {
-                        WavBatch.Save(folder, clip);
-                        count++;
-                    }
-                });
-                status = "saved";
+                folder = ChooseWavFolder();
+                if (String.IsNullOrEmpty(folder)) {
+                    status = "cancelled";
+                } else {
+                    await Task.Run(delegate {
+                        foreach (var clip in clips) {
+                            WavBatch.Save(folder, clip);
+                            count++;
+                        }
+                    });
+                    status = "saved";
+                }
             }
         } catch (InvalidDataException ex) {
             error = ex.Message;
@@ -236,12 +251,23 @@ internal sealed partial class ForgeWindow : Form
             error = "Не удалось обработать пакет WAV.";
         } finally {
             exportingWavs = false;
+            if (!more) wavs.Clear();
             if (closeAfterExport && !IsDisposed) {
                 closeAfterExport = false;
                 BeginInvoke(new Action(Close));
             }
         }
-        NotifyWavs(status, count, folder ?? "", error);
+        if (more) {
+            if (IsDisposed || allowClose || browser.Source != Home) { wavs.Clear(); return; }
+            packetTimeout.Start();
+            try {
+                await browser.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('forge-wav-next',{detail:{index:" +
+                    wavs.Next + "}}))");
+            } catch (InvalidOperationException) {
+                // A renderer that closed while acknowledging a packet cannot
+                // send the next one. Its uncommitted files expire on timeout.
+            }
+        } else NotifyWavs(status, count, folder ?? "", error);
     }
 
     string ChooseWavFolder()

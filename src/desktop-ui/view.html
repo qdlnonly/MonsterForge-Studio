@@ -18,7 +18,7 @@
 <button id="effects" title="Эффекты и эквалайзер для всех слоёв звука · F"><i i="sliders"></i>Эффекты и EQ<span></span></button>
 <button id="open"><i i="folder"></i>Открыть</button>
 <button id="save"><i i="save"></i>Сохранить</button>
-<div class="combo"><button id="export" title="Экспорт текущего звука · Ctrl + E"><i i="download"></i>Экспорт WAV</button><button id="more" title="Варианты экспорта WAV"><i i="down"></i></button></div>
+<div class="combo"><button id="export" title="Экспорт текущего звука · Ctrl + E"><i i="download"></i>Экспорт WAV</button><button id="more" title="Формат и варианты экспорта WAV"><i i="down"></i></button></div>
 </header>
 
 <div id="workbench">
@@ -126,6 +126,7 @@
 <section id="layerpanel">
  <div class="row section-head"><h2>Слои</h2><small id="lc"></small>
  <button id="add"><i i="plus"></i>Добавить слой</button>
+ <button id="openTakes" title="Изменить эмоцию или получить до 20 вариаций всех слоёв"><i i="signal"></i>Эмоции и дубли</button>
  <button id="expand" title="Подробное редактирование слоёв"><i i="expand"></i>Развернуть</button>
  <span class="spacer"></span>
  <button id="seam" role="switch" aria-checked="false" title="Соединить начало и конец всего микса. Метки цикла сохранятся в WAV"><i></i>Бесшовный цикл</button>
@@ -145,7 +146,7 @@
 </aside>
 
 </div>
-<footer class="row"><button id="help"><i i="info"></i>Как пользоваться</button><span class="spacer"></span><div id="hotkeys"><kbd>Пробел</kbd> Слушать <kbd>W</kbd> Записать напор <kbd>L</kbd> Повтор <kbd>Ctrl Z</kbd> Отменить</div><span class="spacer"></span><div id="status">24 кГц &nbsp;·&nbsp; 16 бит &nbsp;·&nbsp; Моно</div></footer>
+<footer class="row"><button id="help"><i i="info"></i>Как пользоваться</button><span class="spacer"></span><div id="hotkeys"><kbd>Пробел</kbd> Слушать <kbd>W</kbd> Записать напор <kbd>L</kbd> Повтор <kbd>Ctrl Z</kbd> Отменить</div><span class="spacer"></span><button id="status" title="Выбрать формат экспорта WAV"></button></footer>
 <input id="import" type="file" accept=".forge" hidden>
 <input id="audiofile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" hidden>
 <div id="popover" hidden></div>

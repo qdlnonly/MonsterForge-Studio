@@ -1,9 +1,26 @@
 // Use precisely the same signal, marker and safe filename for both export paths.
-function soundBytes(s){
+const formats=[[24000,16],[24000,24],[48000,16],[48000,24]];
+const formatText=([hz,bits])=>hz/1000+' кГц · '+bits+' бит';
+let wavFormat=0;
+try{const idx=Number(localStorage.getItem('mf-wav'));if(formats[idx])wavFormat=idx}catch{}
+function setFormat(idx){
+ wavFormat=idx;
+ try{localStorage.setItem('mf-wav',idx)}catch{}
+ const label=formatText(formats[idx]);
+ $('#status').innerHTML='WAV · '+label+' · Моно '+I('down',13);
+ $('#export').title='Экспорт WAV · '+label+' · Ctrl + E'
+}
+function formatChoices(){
+ return formats.map((pair,i)=>[i===wavFormat?'check':'right',formatText(pair),()=>{
+  setFormat(i);notify('WAV · '+formatText(pair)+(pair[0]===48000?' · пересчёт из 24 кГц':''))
+ },i===wavFormat])
+}
+function soundBytes(s,format=wavFormat){
  const a=soundMix(s);
  if(!audible(a))return null;
- const bytes=wav(a);
- return s.seam?Seam.wav(bytes):bytes
+ const n=s.fx?.normal,ceiling=n&&n.mode!=='off'?10**(n.peak/20):1;
+ const [rate,bits]=formats[format];
+ return StudioWav.encode(a,rate,bits,!!s.seam,ceiling)
 }
 function wavStems(sounds){
  const safe=s=>s.normalize().replace(/[<>:"\/\\|?*\x00-\x1f]/g,'-').trim().replace(/[ .]+$/,'');
@@ -48,15 +65,38 @@ let batchBusy=false;
 function stopBatch(){
  if(batchBusy==='render'){batchBusy=false;closeModal();notify('Экспорт отменён')}
 }
-function exportSounds(){
+function batchSound(s){
+ const mode=$('#batchNorm').value;
+ if(mode==='keep')return s;
+ const normal={mode,target:+$('#batchTarget').value,peak:+$('#batchPeak').value};
+ return {...s,fx:{...s.fx,normal}}
+}
+function exportSounds(list,backToTakes){
  if(batchBusy)return;
  pause();release();
- const native=window.forgeBatchAvailable&&window.chrome?.webview,sounds=projectSounds(),stems=wavStems(sounds);
+ const native=window.forgeBatchAvailable&&window.chrome?.webview,sounds=Array.isArray(list)?list:projectSounds(),stems=wavStems(sounds);
  const help=native?'Выбери звуки, затем папку. Если файл уже есть, к имени добавится номер.':'Браузер скачает ZIP с отдельным WAV для каждого выбранного звука.';
- modal('Экспорт звуков в WAV','<p>'+help+'</p><div class="row allSounds"><label class="row"><input type="checkbox" id="selectSounds" checked>Выбрать все</label><span class="spacer"></span><small>Моно · 24 кГц · 16 бит</small></div><div class="soundRows">'+sounds.map((s,i)=>
+ modal('Экспорт звуков в WAV','<p>'+help+'</p>'+
+ '<div id="batchSetup" class="row"><label>WAV · Моно<select id="batchFormat">'+formats.map((pair,i)=>'<option value="'+i+'">'+formatText(pair)+'</option>').join('')+'</select></label>'+
+ '<label>Нормализация<select id="batchNorm"><option value="keep">Как в проекте</option><option value="lufs">По LUFS</option><option value="peak">По пику</option><option value="off">Отключить</option></select></label>'+
+ '<label>LUFS<select id="batchTarget">'+[-30,-27,-24,-23,-21,-20,-18,-16,-14,-12,-10].map(v=>'<option>'+v+'</option>').join('')+'</select></label>'+
+ '<label>Пик, дБ<select id="batchPeak">'+[-12,-9,-6,-3,-2,-1,-.5].map(v=>'<option>'+v+'</option>').join('')+'</select></label></div>'+
+ '<p id="batchNote"></p><div class="row allSounds"><label class="row"><input type="checkbox" id="selectSounds" checked>Выбрать все</label><span class="spacer"></span><small>Прослушивание с обработкой</small></div><div class="soundRows">'+sounds.map((s,i)=>
   '<div class="row soundRow"><label class="row"><input type="checkbox" class="batchCheck" checked value="'+i+'"><span title="'+esc(stems[i])+'.wav">'+esc(stems[i])+'.wav</span><small>'+soundDetail(s)+'</small></label><button class="icon listenSound" title="Послушать '+esc(s.name)+'">'+I('play',16)+'</button></div>').join('')+
   '</div><p id="batchInfo" role="status" hidden></p><div class="row"><button id="batchCancel" class="box">Отмена</button><span class="spacer"></span><button class="primary" id="batchStart"></button></div>','soundDialog batchDialog');
- listenRows(sounds);
+ const setup=$$('#batchSetup select');
+ const [format,norm,target,peak]=setup;
+ format.value=wavFormat;target.value=-18;peak.value=-1;
+ function syncBatch(){
+  release();
+  target.disabled=!!batchBusy||norm.value!=='lufs';
+  peak.disabled=!!batchBusy||!['lufs','peak'].includes(norm.value);
+  $('#batchNote').textContent=(norm.value==='keep'?'Используются настройки каждого звука.':'Громкость меняется только при экспорте.')+
+   (formats[+format.value][0]===48000?' 48 кГц через пересчёт из 24 кГц.':'')
+ }
+ for(const select of setup)select.onchange=()=>{if(select===format)setFormat(+format.value);syncBatch()};
+ syncBatch();
+ $$('.listenSound').forEach((b,i)=>b.onclick=()=>preview(soundMix(batchSound(sounds[i])),b));
  const boxes=$$('.batchCheck'),all=$('#selectSounds'),button=$('#batchStart'),cancel=$('#batchCancel'),info=$('#batchInfo');
  const indices=()=>boxes.filter(c=>c.checked).map(c=>+c.value);
  function count(){
@@ -67,7 +107,8 @@ function exportSounds(){
  }
  function lock(value){
   batchBusy=value;
-  for(const el of [all,...boxes,...$$('.listenSound')])el.disabled=!!value;
+  for(const el of [all,...boxes,...setup,...$$('.listenSound')])el.disabled=!!value;
+  syncBatch();
   $('#dismiss').disabled=cancel.disabled=value==='save';
   count()
  }
@@ -77,7 +118,13 @@ function exportSounds(){
  all.onchange=()=>{for(const box of boxes)box.checked=all.checked;count()};
  for(const box of boxes)box.onchange=count;
  count();
- cancel.onclick=()=>batchBusy?stopBatch():closeModal();$('#dismiss').onclick=cancel.onclick;
+ if(backToTakes)cancel.textContent='Назад к дублям';
+ cancel.onclick=()=>{
+  if(batchBusy==='save')return;
+  if(batchBusy)stopBatch();else closeModal();
+  if(backToTakes)backToTakes()
+ };
+ $('#dismiss').onclick=cancel.onclick;
  button.onclick=async()=>{
   if(batchBusy)return;
   const selected=indices();if(!selected.length)return;
@@ -88,17 +135,17 @@ function exportSounds(){
     report('Подготовка WAV · '+(files.length+silent.length+1)+' из '+selected.length+' · '+sounds[i].name);
     await new Promise(resolve=>setTimeout(resolve,12));
     if(!batchBusy||!button.isConnected)return;
-    const bytes=soundBytes(sounds[i]);
+    const bytes=soundBytes(batchSound(sounds[i]),+format.value);
     if(!bytes){silent.push(sounds[i].name);continue}
     const name=stems[i]+'.wav';
-    files.push(native?{name,data:b64(bytes)}:{name,bytes})
+    files.push({name,bytes})
    }
    if(silent.length){
     lock(false);report('Тишина в звуках «'+silent.join('», «')+'». Сними с них отметки или проверь громкость. Файлы пока не записаны.',true);return
    }
    if(native){
     lock('save');report('Выбери папку для WAV');
-    chrome.webview.postMessage(JSON.stringify({type:'forge-wavs',files}))
+    StudioWav.batch(files)
    }else{
     const archive=wavArchive(files);
     download(doc.title+' — WAV',archive,'.zip');lock(false);closeModal()
