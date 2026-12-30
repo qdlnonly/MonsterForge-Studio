@@ -1,0 +1,68 @@
+.face.secondAtlas{background-image:url("data:image/png;base64,%%atlas2%%")}
+#newVoices{font-size:13px;border-color:#465e56;background:#233b34;color:#b9e8d4;white-space:nowrap;flex-shrink:0}
+#newVoices[aria-pressed=true]{background:#92e2be;color:#113e2d}
+#popover{overflow-y:auto;max-height:calc(100vh - 26px)}
+#shelf{align-content:start}
+header #effects{color:#0a6650;border:1px solid #bbd5ca;background:#eff7f3;font-weight:600;white-space:nowrap}
+#effects.hasFx{background:#d9f4e7;border-color:#83b79e}
+#effects.hasFx span{border-radius:50%;background:#148455;width:7px;height:7px}
+header #effects:hover:not(:disabled){background:#d5ecde}
+dialog.effectsDialog{width:min(1020px,96vw);max-width:96vw;max-height:96vh;color:#eaf4ef;background:#182724;border:1px solid #405b53;border-radius:17px}
+.effectsDialog #dialog{padding:21px 24px 20px}
+.effectsDialog #dialog .modalhead{margin:0 0 16px}
+.effectsDialog .modalhead h2{font-size:21px}
+#fxScopeName{display:flex;align-items:center;gap:8px;position:absolute;right:80px;top:28px;color:#90e4bc;max-width:49%;font-size:13px}
+#fxScopeName b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fxScopeName span{white-space:nowrap;color:#aac0b6}
+#fxScopeName span:before{content:'·';margin-right:8px}
+.fxColumns{display:grid;grid-template-columns:35% minmax(0,1fr);gap:24px}
+.fxColumns section{display:flex;flex-direction:column;min-width:0}
+.fxBands{padding-left:22px;border-left:1px solid #364942}
+.fxHeading{gap:7px;min-height:33px;margin-bottom:12px}
+.fxHeading h3{margin:0;font-size:15px;font-weight:600}
+.fxHeading button{color:#abc6bb;font-size:12px;height:30px}
+#fxClear{padding:0 6px}
+#fxChoices{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1}
+#fxChoices button{background:#263b35;border:1px solid #344d45;height:auto;justify-content:flex-start;padding:0 10px;gap:8px;color:#d9eae2;min-height:32px;font-size:13px;white-space:nowrap}
+#fxChoices button svg{color:#89b5a6}
+#fxChoices button:hover{background:#30483e}
+#fxChoices button[aria-pressed=true]{color:#102f26;background:#98e6c1;font-weight:600;border-color:#a1eccc}
+#fxChoices button[aria-pressed=true] svg{color:#1f5a46}
+#dialog #fxHint,#dialog #eqHint{font-size:13px;line-height:1.45;color:#aeccc0;margin:12px 0}
+#dialog #fxHint{min-height:38px}
+#dialog #eqHint{text-align:center}
+.fxSlider{display:flex;align-items:center;gap:12px;font-size:13px;min-height:34px}
+.fxSlider input[type=range]{margin:0;flex:1;min-width:0;accent-color:#97ebbf}
+.fxSlider output{min-width:58px;text-align:right;font-size:13px;color:#96e4be;font-variant-numeric:tabular-nums}
+.fxSlider input:disabled{opacity:.34}
+#eqPreset{font-size:13px;border:1px solid #455e53;background:#233a33;color:#d7e9e1;min-width:165px;height:31px;border-radius:7px;padding:0 8px}
+#eqPlot{height:clamp(147px,21vh,215px);overflow:hidden;background:linear-gradient(110deg,#102322,#0c1a19);border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 1px #36574d}
+#eqPath,#fxWave canvas{width:100%;height:100%;display:block}
+#eqPath{cursor:ns-resize;touch-action:none}
+#eqSliders{display:grid;grid-template-columns:repeat(8,1fr);flex:1;min-height:123px;text-align:center;padding:6px 0 10px;background:#1f352f;border-radius:0 0 11px 11px}
+#eqSliders label{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#d0e7dc;font-variant-numeric:tabular-nums}
+#eqSliders label span:after{content:'Гц';font-size:10px;color:#a8bcb3;margin-left:1px}
+#eqSliders output{color:#a1eac9;font-size:13px}
+#eqSliders input[type=range]{writing-mode:vertical-lr;direction:rtl;appearance:auto;width:24px;height:clamp(70px,10vh,119px);min-height:70px;flex:1;accent-color:#92e2be;background:transparent;cursor:ns-resize;padding:0;margin:0}
+#eqSliders input[type=range]::-webkit-slider-runnable-track{background:transparent;height:auto;width:16px}
+#eqSliders input[type=range]::-webkit-slider-thumb{appearance:auto;margin:0;box-shadow:0 0 0 2px #172c28}
+.fxSlider input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#71c59e var(--progress),#435f54 var(--progress))}
+.fxSlider input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 2px #1a2c25}
+.fxFooter{margin-top:17px;padding-top:16px;border-top:1px solid #395249;gap:9px}
+.fxFooter button{font-size:13px}
+#fxPlay{width:39px;height:39px;border-radius:50%;padding:0;background:#99e8bf;color:#103828}
+#fxWave{position:relative;width:24%;height:36px;cursor:pointer}
+#fxWave i{position:absolute;height:100%;top:0;width:1px;background:#fec095}
+#fxTime{min-width:98px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center;color:#c4d8d0}
+.fxFooter .box{border-color:#446259;background:#253c34;color:#dbefe6}
+#fxDry[aria-pressed=true]{background:#774c33;border-color:#b57a50;color:#ffe1c1}
+#fxApply{background:#98e6c1;color:#113429}
+@media(max-width:1210px){header{gap:6px}header button{padding-inline:9px}#name b{max-width:12vw}.brand{padding-right:10px}}
+@media(max-width:1100px){.brand b{display:none}header button{font-size:13px}.brand{font-size:18px}#name b{max-width:10vw}#fxWave{width:18%}}
+@media(max-height:755px){
+ .effectsDialog #dialog{padding:14px 20px}#fxScopeName{top:22px}
+ #dialog.effectsDialog .modalhead,.effectsDialog #dialog .modalhead{margin-bottom:9px}
+ #fxChoices button{min-height:30px}.fxHeading{margin-bottom:8px}
+ #dialog #fxHint,#dialog #eqHint{margin:8px 0}
+ .fxFooter{padding-top:12px;margin-top:12px}
+}

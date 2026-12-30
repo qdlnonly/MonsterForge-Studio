@@ -1,0 +1,98 @@
+.heroBtns{margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0}
+#openLab{background:#40271e;border:1px solid #955333;color:#ff9e74;font-size:13px;font-weight:600;min-height:36px}
+#openLab:hover{background:#623420;border-color:#ff8c56;color:#ffccad}
+.heroBtns #steer{margin:0;min-height:36px}
+#hero .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hero>div:nth-child(2){min-width:0}
+@media(max-width:1360px){#steer span{display:none}.heroBtns #steer{width:36px;padding:0}}
+@media(max-width:1240px){#hero .heart{display:none}#hero h1{font-size:23px}#openLab{padding:0 7px;font-size:12px}#hero .eyebrow{font-size:10px;letter-spacing:1px}}
+@media(max-width:1090px){#hero h1{font-size:21px}}
+dialog.laboratory{width:min(1120px,96.5vw);max-width:96.5vw;max-height:96vh;border-radius:17px;background:#1a1b20;border-color:#45464b;overflow:auto;--space:clamp(16px,1.9vw,26px)}
+.laboratory #dialog{padding:0}
+.laboratory #dialog .modalhead{padding:0 var(--space);height:66px;gap:12px;border-bottom:1px solid #34353d;margin:0}
+.laboratory #dialog .modalhead h2{white-space:nowrap;font-size:21px}
+.laboratory .modalhead>.spacer{display:none}
+.laboratory .labTop{flex:1}
+.laboratory .eyebrow{margin:0 5px;color:#a6a7b3;letter-spacing:1.15px;font-size:11px}
+.laboratory .labTop #labReset{font-size:13px;margin-left:10px}
+.laboratory #dismiss{margin-right:-7px}
+.labGrid{display:grid;grid-template-columns:255px minmax(0,1fr)}
+.recipes{padding:20px 14px 19px;border-right:1px solid #33353e;background:#17181d;display:flex;flex-direction:column;gap:6px}
+.recipes h3{margin:0 8px 7px;font-size:16px}
+.recipes .mutation{padding:8px 9px;justify-content:flex-start;gap:11px;text-align:left;white-space:normal;flex:1;border-radius:10px}
+.mutation .face{width:47px;flex-shrink:0}
+.mutation b,.mutation small,.species b,.species small{display:block}
+.mutation b{font-size:14px;color:#f2f2f4;line-height:1.4;margin-bottom:3px}
+.mutation small{font-weight:400;font-size:12px}
+.mutation>svg{margin-left:auto;color:#8f919d}
+.mutation.on b,.mutation.on>svg{color:#ff9367}
+.mutation.on,.mutation.on:hover:not(:disabled){background:#38251e;border-color:#a05536}
+.mutation:hover .face{box-shadow:inset 0 0 0 1px #ffae89}
+#surprise{padding:9px 10px;margin:6px 6px 0;font-size:13px}
+#surprise svg{color:#ff9968}
+.labMain{padding:20px var(--space) 17px;min-width:0;display:flex;flex-direction:column}
+.labPlayer{gap:10px;padding:9px 12px 9px 16px;background:#111216;border:1px solid #31333c;border-radius:11px}
+#labPlay{width:40px;height:40px;border-radius:50%;padding:0;min-width:40px}
+#labWave{flex:1;cursor:crosshair;height:clamp(48px,7.8vh,78px);position:relative;margin:0 12px 0 1px;min-width:0}
+#labWave canvas{position:absolute;inset:0}
+#labCursor{position:absolute;height:100%;width:1px;background:#ffc6a4;pointer-events:none}
+.ab{display:flex;gap:4px;padding:3px;background:#1d1e23;border-radius:8px}
+.ab button{font-size:13px;min-height:30px}
+.labLegend{height:36px;margin-bottom:9px}
+.labLegend #solo{font-size:12px;padding:0 3px;color:#babcc6;min-height:28px}
+.labLegend #solo svg:last-child{color:#ff9164}
+.fixTake{font-size:12px;color:#babcc6;margin-right:20px;align-items:center;display:flex;cursor:pointer;gap:7px}.fixTake input{margin:0;accent-color:var(--accent);cursor:pointer}#labTime{font-size:12px;color:#afafbd;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+#labTabs{display:flex;gap:28px;border-bottom:1px solid #383941;margin:0 0 17px}
+#labTabs button{position:relative;padding:0 0 13px;border:none;border-radius:0;color:#a8aab6}
+#labTabs .on{background:none;color:#ff9165}
+#labTabs .on:after{position:absolute;content:"";bottom:-1px;height:2px;left:0;right:0;background:#ff7944}
+#labTabs button:hover:not(:disabled){background:none;color:#fff}
+#labBody{position:relative;min-height:315px;flex:1;display:flex;flex-direction:column}
+.genePair{border:1px solid #383941;background:#202126;border-radius:12px;display:grid;grid-template-columns:1fr .93fr 1.12fr;gap:10px;align-items:center;padding:11px 11px 11px 16px}
+.species{display:flex;align-items:center;text-align:left;gap:10px;min-width:0}
+.species .face{width:clamp(48px,5vw,63px);border-radius:8px}
+.species small{font-size:12px;color:#a4a7b2;margin-bottom:4px;font-weight:450}
+.species b{font-size:14px;line-height:1.25;color:#fafafa;white-space:normal}
+#donor{padding:6px 7px;background:#28292f;border-color:#4b4d57;justify-content:flex-start}
+#donor>svg{margin-left:auto;color:#ff946e}
+#donor:hover{background:#313239;border-color:#b66a44}
+.labDials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 36px;padding:19px 2px 6px;flex:1;align-items:center}
+.labDials.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;padding-top:4px}
+.labDials.low{padding-top:10px}
+.dial{display:block;color:#edeef3;min-width:0}
+.dial .row b{font-size:14px;white-space:nowrap}
+.dial .row output{font-size:13px;color:#ff996d;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.dial input{margin:5px 0 0}
+.dial .ends{margin-top:0;font-size:12px;line-height:1.25}
+.dial.disabled{opacity:.52}
+.cross{padding:0 10px}
+.cross .dial .row b,.cross .dial .row output{display:none}
+.cross .dial .row:before{content:'Скрещивание';font-weight:600;font-size:12px;color:#e4e6ed;flex:1;text-align:center}
+.cross .dial .row .spacer{display:none}
+.cross .dial .ends{font-variant-numeric:tabular-nums;color:#ff9d79}
+.laboratory .labFoot{padding:14px var(--space);gap:10px;border-top:1px solid #34363f;background:#17181d}
+.labFoot button{min-height:38px}
+#labInfo{color:#abaeb9;max-width:70%;font-size:13px;line-height:1.4}
+#donorGrid{display:flex;flex-direction:column;position:absolute;inset:0;z-index:4;background:#191a20;min-height:0}
+#donorGrid>div:last-child{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px 5px 0 0}
+#donorGrid [data-p]{text-align:left;justify-content:flex-start;padding:5px 8px;font-size:13px;min-height:47px}
+#donorGrid .face{width:36px}
+@media(max-width:1150px){
+.labGrid{grid-template-columns:232px minmax(0,1fr)}
+.recipes{padding-inline:10px}.recipes .mutation{gap:9px}.mutation .face{width:42px}
+.labDials.trio{gap:12px 18px}.species .face{width:49px}.species b{font-size:13px}
+.dial .row b{font-size:13px}.dial .row output{font-size:12px}
+.genePair{gap:6px}.species{gap:8px}.cross{padding:0 7px}
+}
+@media(max-height:790px){
+.laboratory #dialog .modalhead{height:55px}
+.recipes{gap:3px;padding-block:12px}.recipes h3{margin-bottom:5px}
+.recipes .mutation{padding-block:5px}.mutation .face{width:41px}.mutation b{margin-bottom:0}
+.labMain{padding-block:14px}.labLegend{height:32px;margin-bottom:6px}
+#labTabs{margin-bottom:12px}#labTabs button{padding-bottom:10px}
+.labPlayer{padding-block:6px}#labWave{height:50px}
+.laboratory .labFoot{padding-block:11px}
+#labBody{min-height:290px}.labDials{gap:9px 25px;padding-top:13px}
+.genePair{padding-block:6px}.species .face{width:45px}
+.dial input{margin-top:3px}
+}

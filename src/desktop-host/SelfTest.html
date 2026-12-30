@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="UTF-8">
+<input type="file" id="input">
+<script>
+function log(message) { window.chrome.webview.postMessage(message) }
+window.onerror=(msg,url,line)=>log("ERROR "+msg+" "+line)
+const examples=["Сцена «Тест».forge","Рык 2.wav","Голос 'зов'.wav","Отмена.forge","bad.tmp","Голос JSON.forge","Обычный текст.forge"]
+let i=0
+let url
+function nextDownload() {
+    let a=document.createElement("a")
+    let type=({1:"audio/wav",5:"application/json",6:"text/plain;charset=utf-8"})[i]||"application/octet-stream"
+    a.download=examples[i++]
+    url=URL.createObjectURL(new Blob(["Сигнал "+i],{type}))
+    a.href=url
+    a.click()
+}
+window.addEventListener("forge-download", e=>{
+    log("EVENT "+JSON.stringify(e.detail))
+    URL.revokeObjectURL(url)
+    setTimeout(()=>log(i===examples.length?"close":"next"),100)
+})
+window.addEventListener('beforeunload', e=>{e.preventDefault();e.returnValue=""})
+window.onload=async()=>{
+    const dt=new DataTransfer()
+    dt.items.add(new File(["voice"],"моя запись.wav"))
+    document.getElementById("input").files=dt.files
+    log("READ "+document.getElementById("input").files[0].name)
+    log("STORAGE "+(localStorage.getItem('test')||'empty'))
+    localStorage.setItem('test','ок')
+    setTimeout(()=>log("next"),100)
+}
+</script>

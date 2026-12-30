@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- MonsterForge Studio | SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+     https://polyformproject.org/licenses/noncommercial/1.0.0
+     Developed with AI assistance. Field recordings: Yellowstone National Park, National Park Service. -->
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonsterForge</title><link rel="icon" href="data:image/png;base64,%%favicon%%">
+<style>%%styles%%</style></head>
+<body>
+<header>
+<div class="brand">%%logo%%MonsterForge <b>Studio</b></div>
+<button id="new" class="icon" title="Создать проект"><i i="addfile"></i></button>
+<button id="name" title="Переименовать проект"><b>Новый проект</b><i i="pen"></i></button>
+<span class="spacer"></span>
+<button id="undo" class="icon" title="Отменить · Ctrl + Z"><i i="undo"></i></button>
+<button id="redo" class="icon" title="Повторить · Ctrl + Y"><i i="redo"></i></button>
+<span class="sep"></span>
+<button id="effects" title="Эффекты и эквалайзер для всех слоёв звука · F"><i i="sliders"></i>Эффекты и EQ<span></span></button>
+<button id="open"><i i="folder"></i>Открыть</button>
+<button id="save"><i i="save"></i>Сохранить</button>
+<div class="combo"><button id="export" title="Экспорт текущего звука · Ctrl + E"><i i="download"></i>Экспорт WAV</button><button id="more" title="Варианты экспорта WAV"><i i="down"></i></button></div>
+</header>
+
+<div id="workbench">
+<main>
+<section id="soundBar" class="row" aria-label="Звуки проекта">
+ <button id="soundList" title="Все звуки проекта"><span>Звуки</span><b>1</b><i i="down"></i></button>
+ <nav id="soundTabs" aria-label="Выбрать звук"></nav>
+ <button id="addSound" title="Добавить звук с тембром текущего слоя"><i i="plus"></i>Новый звук</button>
+ <button id="demoSound" title="Открыть пример с пятью звуками одного существа"><i i="folder"></i>Пример · Ледяной дракон</button>
+ <span class="spacer"></span>
+ <div id="soundActions" class="row">
+  <button id="renameSound" class="icon" title="Переименовать звук · F2"><i i="pen"></i></button>
+  <button id="cloneSound" class="icon" title="Дублировать звук со всеми слоями"><i i="copy"></i><span>Дублировать</span></button>
+  <button id="deleteSound" class="icon" title="Удалить звук"><i i="trash"></i></button>
+ </div>
+ <span class="sep"></span>
+ <button id="copyElement" title="Скопировать слой, тембр, жест или другие настройки из другого звука"><i i="paste"></i>Взять из звука</button>
+ <button id="exportSounds" title="Экспортировать несколько звуков отдельными WAV"><i i="download"></i>Все WAV</button>
+</section>
+<section id="creatures" aria-label="Голоса существ">
+ <div id="quick"></div>
+ <button id="browse"><i i="grid"></i>Все 48</button>
+</section>
+<div id="console">
+<section id="instrument">
+ <div class="row" id="padnav">
+  <button id="padTab"><i i="signal"></i>Живой голос</button>
+  <button id="curvesTab"><i i="curve"></i>Кривые</button>
+  <button id="cycleTab" title="Собрать непрерывный звук"><i i="loop"></i>Цикл</button>
+  <button id="variantsTab"><i i="dice"></i>Варианты</button>
+  <span class="spacer"></span><span id="takeState"></span>
+  <button class="icon" id="copyPath" title="Скопировать жест и его длину"><i i="copy"></i></button>
+  <button class="icon" id="pastePath" title="Вставить жест в текущий слой"><i i="paste"></i></button>
+ </div>
+ <div id="stage">
+  <div id="pad" tabindex="0" role="button" aria-label="Зажми и веди мышью, чтобы записать жест. Вверх усиливает напор, вправо открывает пасть. Можно удерживать W.">
+   <canvas id="grid"></canvas>
+   <div id="pressure">↑ &nbsp;Напор</div><div id="jaw">Открыть пасть &nbsp;→</div>
+   <div id="readout"></div>
+   <div id="padHelp"><i i="mouse"></i><strong>Зажми мышь и запиши жест</strong><span>Веди вверх для напора, вправо — чтобы открыть пасть</span></div>
+   <div id="retakeHint">Зажми для перезаписи &nbsp;·&nbsp; Ctrl Z вернёт прежний жест</div>
+   <div id="meter"></div>
+  </div>
+  <div id="motion" hidden></div>
+  <section id="cycle" aria-label="Настройка бесшовного цикла" hidden>
+   <div id="cycleHead" class="row">
+    <button id="cycleToggle" role="switch" aria-checked="false" title="Связать края звучания и записать цикл в WAV"><i></i><span>Замкнуть звук</span></button>
+    <div class="spacer"></div>
+    <button id="seamBefore" title="Прослушать переход без обработки один раз"><i i="play"></i>До</button>
+    <button id="seamTest" title="Прослушать конец и начало обработанного звука подряд"><i i="play"></i>Слушать стык</button>
+   </div>
+   <div id="joinView" aria-label="Конец и начало цикла рядом">
+     <canvas id="joinGraph"></canvas>
+     <div id="joinMark"></div>
+     <div id="joinZone">
+      <button id="joinLeft" class="joinGrip" title="Расширить или сузить переход" aria-label="Левая граница перехода"></button>
+      <button id="joinRight" class="joinGrip" title="Расширить или сузить переход" aria-label="Правая граница перехода"></button>
+     </div>
+     <div id="joinHead"><span>Конец</span><strong>Стык</strong><span>Начало</span></div>
+   </div>
+   <div id="widthRow" class="row">
+     <label for="seamRange">Переход</label>
+     <input id="seamRange" type="range" min="20" max="2000" step="1" value="320" aria-label="Длина перехода в миллисекундах">
+     <output id="seamWidth" for="seamRange"></output>
+     <button id="seamAuto" title="Подобрать ширину по длине и движению голоса">Авто</button>
+   </div>
+   <div id="loopShapes" class="row"></div>
+  </section>
+  <section id="versions" hidden>
+<div class="row section-head"><h2>Варианты тембра</h2><span class="spacer"></span><button id="roll" title="Предложить ещё четыре варианта на основе текущих настроек · R"><i i="dice"></i>Ещё варианты</button></div>
+<div id="cards"></div>
+</section>
+
+  <div id="classic" hidden><h2>Классический синтез</h2><p>Слой из предыдущей версии. Сохрани его тембр и попробуй записать движение.</p><button id="toLive"><i i="signal"></i>Включить живой голос</button></div>
+ </div>
+ <div class="row" id="cycleHelp" hidden><span id="joinHint"></span><button id="joinAction"></button></div>
+ <div id="gestures" class="row"><button id="library" title="Сохранить жест и применить его к другому голосу"><i i="folder"></i>Мои жесты</button><nav id="actions"></nav></div>
+ <section id="player">
+ <div id="transport" class="row">
+ <button id="rewind" class="icon" title="В начало · Home"><i i="start"></i></button>
+ <button id="play" title="Слушать · Пробел"><i i="play"></i></button>
+ <button id="loop" class="icon" title="Повтор прослушивания · L"><i i="loop"></i></button>
+ <div id="scope" role="slider" tabindex="0" aria-label="Позиция в звуке"><canvas id="wave"></canvas><div id="cursor"></div><div id="mode"></div></div>
+
+ <div id="time"><b>0,00</b><span> / </span><em>0,00 с</em></div>
+ <button id="vol" class="icon" title="Громкость прослушивания"><i i="sound"></i></button>
+ <input id="volume" aria-label="Громкость прослушивания" type="range" min="0" max="100" value="65" title="Только для прослушивания">
+ </div></section>
+</section>
+<aside id="right">
+ <div id="hero"></div>
+ <div class="row" id="inspector">
+  <button id="controlsTab" class="on">Основное</button>
+  <button id="recordTab">Запись</button><button id="advanced">Тембр</button>
+  <span class="spacer"></span>
+  <button class="icon" id="reset" title="Вернуть исходный тембр, сохранив движение"><i i="reset"></i></button>
+ </div>
+ <div id="tools"></div>
+ <div class="row" id="fine">
+  <button id="openLab" title="Настроить источник, связки, форманты и эффекты · V"><i i="sliders"></i>Настроить голос</button>
+  <button id="steer" title="Подобрать настройки под задачу"><i i="info"></i>Что крутить?</button>
+ </div>
+</aside>
+</div>
+<section id="layerpanel">
+ <div class="row section-head"><h2>Слои</h2><small id="lc"></small>
+ <button id="add"><i i="plus"></i>Добавить слой</button>
+ <button id="expand" title="Подробное редактирование слоёв"><i i="expand"></i>Развернуть</button>
+ <span class="spacer"></span>
+ <button id="seam" role="switch" aria-checked="false" title="Соединить начало и конец всего микса. Метки цикла сохранятся в WAV"><i></i>Бесшовный цикл</button>
+ <button id="seamOptions" title="Открыть настройку цикла"><span>Настроить</span><i i="sliders"></i></button>
+ </div>
+ <div id="tracks"></div>
+</section>
+</main>
+</div>
+<div id="picker" hidden>
+ <aside id="left">
+<div class="side-head row"><h2>Выбери существо</h2><small id="count"></small><b class="spacer"></b><button id="likes" class="icon" title="Только избранные голоса"><i i="heart"></i></button><button class="icon" id="hidePicker" title="Закрыть"><i i="close"></i></button></div>
+<div class="row find"><label class="search"><i i="search"></i><input id="q" type="search" placeholder="Поиск голоса" autocomplete="off"></label>
+<button id="newVoices" aria-pressed="false" class="box">Новые 24</button><button id="filter" class="icon box" title="Семейство голосов"><i i="filter"></i></button></div>
+<div id="family"></div>
+<div id="shelf"></div>
+</aside>
+
+</div>
+<footer class="row"><button id="help"><i i="info"></i>Как пользоваться</button><span class="spacer"></span><div id="hotkeys"><kbd>Пробел</kbd> Слушать <kbd>W</kbd> Записать напор <kbd>L</kbd> Повтор <kbd>Ctrl Z</kbd> Отменить</div><span class="spacer"></span><div id="status">24 кГц &nbsp;·&nbsp; 16 бит &nbsp;·&nbsp; Моно</div></footer>
+<input id="import" type="file" accept=".forge" hidden>
+<input id="audiofile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" hidden>
+<div id="popover" hidden></div>
+<dialog id="modal"><div id="dialog"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>%%library%%</script><script>%%dsp%%</script>
+<script>%%master%%</script><script id="liveCode">%%live%%</script><script>%%seam%%</script>
+<script>%%code%%</script>
+</body></html>

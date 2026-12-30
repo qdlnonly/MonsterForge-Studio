@@ -1,0 +1,247 @@
+let tests=0;function test(c,t){if(!c)throw Error(t);tests++}
+function wait(n=50){return new Promise(ok=>setTimeout(ok,n))}
+function knob(key,v,parent='#tools'){let inp=$(parent+' [data-key='+key+'] input');inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+let orig=pcm.slice();
+await primeLive();test(liveNode instanceof AudioWorkletNode||liveNode instanceof ScriptProcessorNode,'live audio ready '+liveNode.constructor.name);
+const prior=localStorage.getItem(shelfKey);
+try{
+  $('#library').click();$('#pathName').value='Новый тест';$('#storePath').requestSubmit();
+  test(currentMotions()[0].name==='Новый тест','gesture saved');
+  choose(10);$('#library').click();$('.useGesture').click();
+  test(active().drawn&&active().preset===10&&page==='motion'&&JSON.stringify(active().path)===JSON.stringify(templatePath('growl')),'gesture on another creature');
+  $('#undo').click();$('#undo').click();pause(true);tabPage('pad');
+}finally{if(prior===null)localStorage.removeItem(shelfKey);else localStorage.setItem(shelfKey,prior)}
+test(orig.length===42000&&audible(orig),'orig');
+{
+ const baseline=stamp();
+ const control=(k,v)=>{let r=$('#labBody [data-field='+k+'] input');r.value=v;r.oninput();r.onchange()};
+ $('#openLab').click();test(!!lab&&$$('.mutation').length===6,'lab open')
+ test(!!$('[data-engine=auto]'),'engine tab')
+ $('[data-engine=jet]').click();test(!eq(pcm,orig),'air excitation');
+ $('[data-engine=shell]').click();test(!eq(pcm,orig),'shell excitation');
+ $('#labReset').click();
+ for(let k of ['inertia','threshold','cavity']){control(k,85);test(!eq(pcm,orig),k);control(k,50)}
+ $$('#labTabs button')[0].click();
+ let outputs=[];
+ for(let b of $$('.mutation')){
+  b.click();test(pcm.length===orig.length&&audible(pcm)&&!eq(orig,pcm)&&outputs.every(a=>!eq(a,pcm)),'new sound '+outputs.length);outputs.push(pcm.slice())
+ }
+ $$('.mutation')[2].click();test(eq(pcm,outputs[2])&&stamp()===baseline,'independent recipes')
+ $('#hearA').click();test(eq(pcm,orig),'lab before');$('#hearB').click();test(eq(pcm,outputs[2]),'lab after')
+ $('#labUndo').click();test(eq(pcm,outputs[5]),'local undo');$('#labRedo').click();test(eq(pcm,outputs[2]),'local redo')
+ $('#donor').click();test($$('#donorGrid [data-p]').length===47,'donors')
+ $('#donorGrid [data-p="11"]').click();test(lab.now.donor===11&&!eq(pcm,outputs[2]),'donor selection')
+ control('morph',41);let half=pcm.slice();control('morph',82);test(!eq(half,pcm),'morph')
+ $('#surprise').click();test(lab.now.preset!==lab.now.donor,'random')
+ $('#discardLab').click();test(eq(orig,pcm)&&stamp()===baseline&&!dirty(),'cancel unchanged')
+ openLab();$$('#labTabs button')[0].click();control('mix',100);test($('[data-field=morph] input').disabled,'disabled on full recording')
+ let dry=pcm.slice();
+ for(let k of ['sub','pack','shell','fang']){control(k,80);test(!eq(pcm,dry),'full animal '+k);control(k,0)}
+ $('#keepMix').click();$$('.mutation')[2].click();test(lab.now.mix===100&&$('#donor').disabled,'lock source');
+ $('#labReset').click();$('#keepMix').click();
+ control('mix',35);$$('#labTabs button')[1].click();let synth=pcm.slice();
+ for(let k of ['chest','split','f1','f2','f3']){let x=lab.now[k];control(k,k[0]==='f'?8:93);test(!eq(synth,pcm),'anatomy '+k);control(k,x)}
+ $$('#labTabs button')[2].click();control('gesture',0);test(!eq(pcm,synth),'free tone')
+ $('.mc-tabs [data-key=bend]').click();$('.mc-bar [data-cmd=up]').click();test(lab.now.bend[8]>5,'bend')
+ $('.mc-tabs [data-key=amp]').click();$('.mc-bar [data-cmd=down]').click();test(lab.now.amp[8]===0,'amp')
+ let modified=pcm.slice();$('#hearA').click();$('#applyLab').click();test(eq(modified,pcm)&&dirty(),'apply while comparing')
+ $('#undo').click();test(stamp()===baseline&&eq(pcm,orig),'lab one step undo')
+ $('#redo').click();test(eq(modified,pcm),'lab one step redo')
+ let d={format:'MonsterForge Studio',version:4,project:copy(doc),recordings:{}};
+ let [loaded]=checkProject(JSON.parse(JSON.stringify(d)));test(eq(pcm,mix(loaded.layers)),'v4 load');
+ let legacy=copy(d);legacy.version=3;legacy.project.seam=true;legacy.project.seamMs=160;delete legacy.project.seamAuto;
+ for(const layer of legacy.project.layers){delete layer.cycleEdits;delete layer.cycleShape}
+ let [migrated]=checkProject(legacy);
+ test(migrated.seam&&migrated.seamAuto&&migrated.seamMs===160&&migrated.layers[0].cycleShape==='gesture','v3 old width preserved, auto enabled');
+ let corrupt=copy(d);corrupt.project.layers[0].amp=[0];let rejected=false;try{checkProject(corrupt)}catch{rejected=true}test(rejected,'invalid curve rejected')
+ let old=initial();for(let x of [old.layers[0],old.layers[0].origin,old.layers[0].basis])for(let k of Object.keys(anatomyDefaults(0)))delete x[k];
+ let [v1]=checkProject({...d,version:1,project:old});let [v2]=checkProject({...d,version:2,project:initial()});test(!v1.layers[0].live&&!v2.layers[0].live&&eq(mix(v1.layers),mix(v2.layers))&&eq(mix(v2.layers),ForgeDSP.render(v2.layers[0],null)),'v1+v2 migration')
+ $('#undo').click();pause(true);replaceDocument(initial());if($('#discard'))$('#discard').click();test(eq(orig,pcm),'back to home')
+}
+
+
+
+{
+ const x=stamp(), raw=copy(active().path);
+ $('#cycleTab').click();test(!doc.seam&&!dirty()&&page==='cycle','browse without change');
+ $('#cycleToggle').click();test(looping&&doc.seam&&doc.seamAuto&&loopPlan().ms>160,'auto seam');
+ const a=pcm.slice();
+ let p=controlPath(active());p[2][1]+=.06;motionChange(p,'commit');
+ test(active().path[2][1]===p[2][1]&&JSON.stringify(raw.at(-1))===JSON.stringify(active().path.at(-1)),'no baked edge on middle edit');
+ $('#undo').click();test(eq(a,pcm),'undo raw edit');
+ $('[data-shape=hum]').click();const h=pcm.slice();
+ p=controlPath(active());p[0][1]=p.at(-1)[1]=.91;motionChange(p,'commit');
+ test(!eq(pcm,h)&&active().cycleEdits.hum[0][1]===.91&&JSON.stringify(raw)===JSON.stringify(active().path),'edit generated shape');
+ let [saved]=checkProject({format:'MonsterForge Studio',version:4,project:copy(doc),recordings:{}});
+ test(eq(pcm,mix(saved.layers)),'cycle edits roundtrip');
+ $('[data-shape=gesture]').click();test(eq(pcm,a),'original gesture restored');
+ $('#cycleToggle').click();test(!looping&&eq(orig,pcm),'unloop original sound');
+ pause(true);replaceDocument(initial());if($('#discard'))$('#discard').click();test(stamp()===x,'restore document');
+}
+$('#steer').click();test($$('.goal').length===6,'guided options');$$('.goal')[0].click();test(active().size===78,'goal applied');$('#undo').click();test(eq(orig,pcm),'goal undo')
+$('#add').click();$$('#popover button')[2].click();$('#expand').click();knob('offset',12,'#detail');$('#bigtracks .selected .unmute').click();test(pcm.length===42000,'no muted tail');$('#dismiss').click()
+$('#expand').click();knob('duration',2,'#detail');knob('fi',.5,'#detail');knob('fo',.5,'#detail');
+let dur=$('#detail [data-key=duration] input');dur.value=.2;dur.oninput();dur.value=2;dur.oninput();dur.onchange();
+test(active().fi===.5&&active().fo===.5,'gesture memory');
+$('#dismiss').click();replaceDocument(initial());if($('#discard'))$('#discard').click();test(eq(orig,pcm),'reset document')
+
+
+
+$('#play').click();test(voice&&voice.d===1.75,'play');$('#loop').click();test(voice.source.loop,'loop')
+let x=stamp();knob('size',90);await wait();
+test(active().size===90&&stamp()!==x&&voice!==null,'size edit');test(!eq(orig,pcm)&&pcm.length===orig.length,'duration lock')
+let changed=stamp(),p2=pcm.slice();
+$('#compare').click();test(stamp()===changed&&eq(orig,pcm),'compare')
+$('#compare').click();test(stamp()===changed&&eq(p2,pcm),'restore compare')
+$('#undo').click();test(stamp()===x&&eq(orig,pcm),'undo')
+$('#redo').click();test(stamp()===changed&&eq(p2,pcm),'redo')
+$('#undo').click();test(!dirty(),'clean')
+$('#roll').click();test(eq(orig,pcm),'roll remains')
+$$('.ver')[1].click();test(!eq(orig,pcm),'apply variation')
+$('#reset').click();test(eq(orig,pcm),'reset')
+$('.voice[data-p="10"]').click();test(active().preset===10&&active().mix===0&&active().recording==='grizzly','preset')
+knob('mix',0);$('#advanced').click();test($('.knob[data-key=grain] input').disabled,'grain')
+$('#animal').value='wolves';$('#animal').dispatchEvent(new Event('change'));test(active().mix===40&&active().recording==='wolves','animal')
+$('.voice[data-p="0"]').click();test(active().mix===40&&active().recording==='wolves','keep animal');knob('mix',0);test(eq(orig,pcm),'hidden settings')
+$('#actions [data-action=breath]').click();test(active().action==='breath','breath')
+$('#add').click();$$('#popover button')[1].click();test(doc.layers.length===2&&doc.selected===1&&active().action==='growl','add')
+$('#expand').click();test($('#bigtracks')&&wide,'wide')
+knob('offset',.5,'#detail');knob('fi',.3,'#detail');knob('fo',.45,'#detail');knob('bi',1.8,'#detail');knob('level',26,'#detail');await wait();
+test(active().offset===.5&&pcm.length===54000&&active().fi===.3&&active().fo===.45&&active().bi===1.8&&active().level===26,'fades')
+let before=stamp();$('#bigtracks .unmute').click();test(doc.layers[0].mute,'mute');$('#undo').click();test(stamp()===before,'mute undo')
+knob('duration',.5,'#detail');await wait();test(active().fi+active().fo<=.501&&active().duration===.5,'shorten')
+$('#undo').click();test(stamp()===before,'timing undo')
+$('#dismiss').click();await wait();test(!wide,'close')
+function dragTest(sel,dx,dy){let el=$(sel);el.dispatchEvent(new PointerEvent('pointerdown',{clientX:200,clientY:100,bubbles:true}));document.dispatchEvent(new PointerEvent('pointermove',{clientX:200+dx,clientY:100+dy,bubbles:true}));document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))}
+dragTest('#tracks .track.selected .clip',40,0);test(active().offset>.5,'move');$('#undo').click();test(stamp()===before,'undo drag')
+dragTest('#tracks .track.selected .last',26,0);test(active().duration>1.75,'stretch');$('#undo').click()
+dragTest('#tracks .track.selected .corner',28,0);test(active().fi>.3,'fade');$('#undo').click()
+dragTest('#tracks .track.selected .bend',0,17);test(active().bi>1.8,'bend');$('#undo').click()
+test(stamp()===before,'undo fades')
+$('#copyPath').click();let initialClip=copy(pathClip);addLayer('attack');$('#pastePath').click();
+test(active().drawn&&active().live&&JSON.stringify(active().path)===JSON.stringify(initialClip.path)&&active().duration===initialClip.duration,'paste different layer');
+$('#undo').click();$('#undo').click();test(stamp()===before,'undo clipboard')
+let fileA,bytesOut,extOut;
+download=(title,bytes,ext)=>{bytesOut=bytes;extOut=ext;if(ext==='.forge'){fileA=new File([bytes],'a.forge');window.dispatchEvent(new CustomEvent('forge-download',{detail:{extension:ext,status:'saved',name:'A.forge'}}))}}
+$('#save').click();test(!dirty()&&fileA.size>50,'save')
+$('#seam').click();test(doc.seam&&looping,'enable seam');
+let wrap=linkedPath(active(),true);test(wrap===active().path&&eq(render(active()),render(active(),loopPlan(doc.layers,false))),'offset layers stay independent');
+$('#export').click();test(bytesOut.length===wav(pcm).length+68&&new TextDecoder('latin1').decode(bytesOut).includes('smpl'),'export loop');
+let data3=JSON.parse(await fileA.text());data3.project.sounds[data3.project.selectedSound].layers[0].path=[[0,1,1],[0,0,0],[1,1,1]];let caught=false;try{checkProject(data3)}catch{caught=true}test(caught,'invalid gesture rejected')
+$('#undo').click();test(!doc.seam&&!dirty(),'undo seam');
+let soundBefore=pcm.slice();$('#export').click();test(extOut==='.wav'&&bytesOut.length===108044&&eq(wav(soundBefore),bytesOut),'export')
+await loadFile(fileA);test(eq(soundBefore,pcm)&&active().level===26&&doc.layers.length===2&&!dirty(),'load')
+knob('roughness',60);$('#new').click();test(!!$('#back'),'prompt');$('#back').click();await wait();test(dirty(),'cancelled')
+let f=new File([wav(orig)],'животное.wav',{type:'audio/wav'});await takeFile(f);
+test(active().recording.startsWith('user_')&&takes.size===1,'import file')
+let rel=pcm.slice();save();await loadFile(fileA);test(eq(rel,pcm),'file roundtrip');
+let bad=JSON.parse(await fileA.text());bad.project.sounds[bad.project.selectedSound].layers[0].duration=999;
+await loadFile(new File([JSON.stringify(bad)],'x.forge'));test(eq(pcm,rel),'invalid file')
+{
+ const rename=(cmd,name)=>{
+  $(cmd).click();$('#soundName').value=name;$('#soundName').dispatchEvent(new Event('input'));
+  $('#confirmSound').click()
+ };
+ pause(true);rename('#renameSound','Дыхание');rename('#addSound','Погоня');
+ test(doc.soundIndex===1&&doc.others.length===1&&active().recording.startsWith('user_')&&active().duration===1.75,'sound inheriting voice');
+ $('#renameSound').click();$('#soundName').value='  дыхание  ';$('#soundName').dispatchEvent(new Event('input'));
+ test($('#confirmSound').disabled,'duplicate name rejected');$('#dismiss').click();
+ const savedFirst=JSON.stringify(projectSounds()[0]),beforeTiming=stamp();
+ applyPart(projectSounds()[0],projectSounds()[0].layers.at(-1),'timing');pause(true);
+ test(active().offset===.5&&active().fo===.45,'copy timing and fades');$('#undo').click();
+ test(stamp()===beforeTiming,'timing history');$('#seam').click();
+ edit(l=>{l.recording='raven';l.origin=copy(tone(l));l.basis=copy(tone(l));doc.seamAuto=false;doc.seamMs=90});
+ const now=pcm.slice();
+ test(JSON.stringify(projectSounds()[0])===savedFirst,'first sound independent');
+ switchSound(0);test(eq(rel,pcm),'first pcm intact');$('#undo').click();test(doc.soundIndex===1&&doc.seamAuto,'undo on another tab');$('#redo').click();
+ test(!doc.seamAuto&&eq(now,pcm),'redo manual width');
+ rename('#cloneSound','Атака');test(eq(now,pcm)&&doc.soundIndex===2,'duplicate sound');
+ $('#deleteSound').click();$('#removeSound').click();test(projectSounds().length===2&&doc.soundName==='Погоня','remove');
+ $('#undo').click();test(doc.soundName==='Атака'&&eq(now,pcm),'undo remove');$('#redo').click();
+ save();const multi=JSON.parse(await fileA.text());
+ test(multi.version===6&&multi.project.sounds.length===2&&Object.keys(multi.recordings).length===1,'recording unique to inactive sound saved');
+ await loadFile(fileA);test(!dirty()&&doc.soundIndex===1&&eq(now,pcm),'v6 loaded');
+ switchSound(0);test(!dirty()&&eq(rel,pcm),'v6 first sound without dirty');
+ test(eq(soundBytes(projectSounds()[1]),Seam.wav(wav(now))),'nonactive sound own seam');
+ const stems=wavStems([{name:'Рык?'},{name:'Рык*'},{name:'Рык- (2)'}]);
+ test(new Set(stems).size===3&&stems[1].endsWith('(2)'),'safe unique names');
+ const more=copy(multi);more.project.sounds[1].name='дыхание';let invalid=false;try{checkProject(more)}catch{invalid=true}
+ test(invalid,'invalid v6 rejected');
+ $('#exportSounds').click();$('#selectSounds').click();test($('#batchStart').disabled,'empty export selection');
+ $('.batchCheck').click();test(!$('#batchStart').disabled&&$('#selectSounds').indeterminate,'partial selection');
+ $('#batchStart').click();$('#batchCancel').click();await wait();
+ test(!batchBusy&&!$('#modal').open&&!dirty(),'cancel batch before writing');
+ if(window.chrome?.webview){
+  test(window.forgeBatchAvailable,'batch bridge ready');
+  const end=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
+  $('#exportSounds').click();$('#batchStart').click();
+  const result=await Promise.race([end,wait(10000)]);
+  test(result?.status==='saved'&&result.count===2&&!batchBusy&&!$('#modal').open,'native batch 2 WAV');
+  test(doc.soundIndex===0&&!dirty()&&eq(rel,pcm),'export leaves project intact')
+ }
+ $('#soundList').click();$('#findSound').value='гон';$('#findSound').dispatchEvent(new Event('input'));
+ test($$('.soundRow:not([hidden])').length===1,'filter sound list');$('#dismiss').click()
+}
+for(let i=0;i<6;i++)addLayer('attack');test(doc.layers.length===8&&$('#add').disabled,'max')
+let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceiling')
+{
+ $('#new').click();if($('#discard'))$('#discard').click();
+ $('#demoSound').click();test(doc.title==='Ледяной дракон'&&doc.others.length===4&&!dirty(),'demo accessible');
+ const head=pcm.slice();
+ if(window.chrome?.webview){
+  const done=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
+  $('#exportSounds').click();$('#batchStart').click();
+  const r=await Promise.race([done,wait(10000)]);
+  test(r?.status==='saved'&&r.count===5,'all example WAV files written')
+ }
+ start();switchSound(2);test(!!voice&&eq(voice.source.buffer.getChannelData(0),pcm)&&!eq(pcm,head),'playing switch');
+ pause(true);
+ const list=Array.from({length:64},(_,i)=>({...soundData(initial()),name:'Длинное название звука '+(i+1)}));
+ replaceDocument(workOn('Большой проект',list,63));
+ const last=$('#soundTabs button[aria-pressed=true]'),edge=$('#soundTabs').getBoundingClientRect();
+ test(last.getBoundingClientRect().right<=edge.right+1&&last.getBoundingClientRect().left>=edge.left-1&&$('#addSound').disabled&&$('#cloneSound').disabled,'64 tabs, current visible');
+ switchSound(0);test(!dirty()&&$('#soundTabs').scrollLeft<=1,'navigate to first');
+ const legacy={format:'MonsterForge Studio',version:4,project:{title:'Старый проект',...soundData(initial())},recordings:{}};
+ replaceDocument(...checkProject(legacy));
+ test(doc.soundIndex===0&&doc.others.length===0&&eq(orig,pcm)&&!dirty(),'legacy sound upgrade')
+}
+{
+ const cleanSignal=pcm.slice();
+ test(names.length===48&&new Set(names).size===48&&traits.length===48,'catalogue');
+ $('#browse').click();$('#newVoices').click();test($$('.voice').length===24&&$('.voice').dataset.p==='24','new voices filter');
+ $('.voice[data-p="47"]').click();pause(true);
+ test(active().preset===47&&$$('#quick button').length===6&&!!$('#hero .secondAtlas')&&audible(pcm),'new voice ready');
+ const cleanMix=pcm.slice(),cleanStamp=stamp();
+ $('#effects').click();test($$('[data-fx]').length===16&&$$('#eqSliders input').length===8,'rack UI');
+ $('[data-fx=cave]').click();pause(true);const cave=pcm.slice();
+ test(cave.length===cleanMix.length+35040&&!eq(cave,cleanMix),'cave tail');
+ $('#fxDry').click();test(eq(cleanMix,pcm),'dry comparison');
+ $('#fxDry').click();test(eq(cave,pcm),'wet comparison');
+ $('#eqPreset').value='2';$('#eqPreset').dispatchEvent(new Event('change'));
+ test(!eq(cave,pcm)&&rack.fx.eq[0]===-8,'eq scene');
+ fxMove(false);test(eq(pcm,cave),'effect undo');
+ fxMove(true);const edited=pcm.slice();test(!eq(pcm,cave),'effect redo');
+ $('#fxCancel').click();test(stamp()===cleanStamp&&eq(cleanMix,pcm),'cancel rack');
+ openEffects();$('[data-fx=cave]').click();$('#eqPreset').value='2';$('#eqPreset').dispatchEvent(new Event('change'));$('#fxApply').click();pause(true);
+ test(doc.fx.preset==='cave'&&eq(edited,pcm),'effect commit');
+ $('#undo').click();test(eq(cleanMix,pcm),'undo rack');
+ $('#redo').click();test(eq(edited,pcm),'redo rack');
+ $('#export').click();test(eq(bytesOut,wav(edited)),'wet WAV exact');
+ $('#seam').click();test(pcm.length===cleanMix.length&&audible(pcm),'no extended loop');
+ save();let v6=JSON.parse(await fileA.text());const cycled=pcm.slice();
+ await loadFile(fileA);test(active().preset===47&&eq(pcm,cycled)&&doc.fx.eq[0]===-8,'reload v6');
+ for(const [key,value] of [['eq',[13,0,0,0,0,0,0,0]],['preset','bad'],['gain',9],['amount',101]]){
+  let x=copy(v6),failed=false;x.project.sounds[0].fx[key]=value;
+  try{checkProject(x)}catch{failed=true}
+  test(failed,'reject invalid '+key)
+ }
+ const prev=copy(v6);prev.version=5;delete prev.project.sounds[0].fx;
+ const old=checkProject(prev)[0];test(!MasterFX.active(old.fx),'neutral migration v5');
+ $('#addSound').click();$('#confirmSound').click();test(!MasterFX.active(doc.fx),'new sound dry');
+ $('#copyElement').click();$('#copyKind').value='fx';$('#copyKind').onchange();$('#applyElement').click();pause(true);
+ test(doc.fx.preset==='cave'&&doc.fx!==doc.others[0].fx&&doc.fx.eq!==doc.others[0].fx.eq&&!doc.seam,'independent rack transfer');
+ const a=projectSounds();test(eq(soundBytes(a[0]),Seam.wav(wav(cycled))),'nonactive wet WAV exact');
+ $('#new').click();if($('#discard'))$('#discard').click();test(eq(cleanSignal,pcm),'neutral still exact')
+}
+pause(true);document.title='DONE '+tests+' PCM '+pcm.length+' ctx '+ctx.state

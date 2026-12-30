@@ -1,0 +1,53 @@
+.mf-motion {
+  --mo-mint:#87e5c1; --mo-peach:#ffae72;
+  --mo-active:var(--mo-mint); --mo-other:var(--mo-peach);
+  width:100%; height:100%; min-width:0; min-height:0;
+  display:grid; grid-template-rows:34px minmax(0,1fr) 30px; gap:9px;
+  container-type:inline-size; user-select:none;
+  color:#e7ebef; font-variant-numeric:tabular-nums;
+}
+.mf-motion[data-curve="2"] { --mo-active:var(--mo-peach); --mo-other:var(--mo-mint) }
+.mf-motion .mo-bar,.mf-motion .mo-options,.mf-motion .mo-foot { display:flex;align-items:center;gap:6px }
+.mf-motion .mo-bar { justify-content:space-between }
+.mf-motion .mo-options { gap:2px; padding:2px; border-radius:9px; background:#101317; border:1px solid #34393e }
+.mf-motion button { min-height:28px; border-radius:6px; padding:0 12px; color:#bec5cb; font-size:13px; font-weight:550; gap:7px }
+.mf-motion button:focus-visible,.mf-motion .mo-grid:focus-visible { outline:2px solid var(--mo-active); outline-offset:3px }
+.mf-motion button[data-axis="1"] { --lane:var(--mo-mint) }
+.mf-motion button[data-axis="2"] { --lane:var(--mo-peach) }
+.mf-motion button[data-axis]::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--lane) }
+.mf-motion .mo-options button[aria-pressed=true] { color:#fff; background:#32383e }
+.mf-motion .mo-options button[data-axis][aria-pressed=true] { color:var(--lane); background:color-mix(in srgb,var(--lane) 15%,#101317) }
+.mf-motion .mo-frame { padding:15px 29px 30px 51px; border:1px solid #383f45; background:#181b20; border-radius:10px; min-height:0 }
+.mf-motion .mo-grid { width:100%; height:100%; position:relative; cursor:crosshair; touch-action:none }
+.mf-motion .mo-grid::before { content:""; position:absolute; inset:-11px }
+.mf-motion .mo-grid>* { position:absolute; pointer-events:none }
+.mf-motion .mo-col { top:0; bottom:0; width:1px; background:#33383e }
+.mf-motion .mo-col:nth-child(odd) { background:#272c32 }
+.mf-motion .mo-row { left:0; right:0; height:1px; background:#363b42 }
+.mf-motion .mo-row:nth-child(3) { background:#464d55 }
+.mf-motion .mo-grid span { position:absolute; font-size:12px; line-height:1; white-space:nowrap; color:#bcc4ce }
+.mf-motion .mo-row span { transform:translate(-100%,-50%); left:-10px }
+.mf-motion .mo-col span { transform:translateX(-50%); top:calc(100% + 10px) }
+.mf-motion .mo-grid svg { inset:0; width:100%; height:100%; overflow:visible; stroke-linejoin:round; stroke-linecap:round }
+.mf-motion .mo-dots { fill:#181b20; stroke:var(--mo-active); stroke-width:1.75 }
+.mf-motion .mo-crowded circle:not(:first-child,:last-child) { fill:var(--mo-active); stroke-width:0 }
+.mf-motion[data-mode=pencil] .mo-dots { opacity:.4 }
+.mf-motion .mo-aim { width:13px; height:13px; border:2px solid #181b20; border-radius:50%; background:var(--mo-active); transform:translate(-50%,-50%); box-shadow:0 0 0 4px color-mix(in srgb,var(--mo-active) 26%,transparent) }
+.mf-motion .motion-playhead { top:-6px; bottom:-5px; width:1px; background:#f7fbff; box-shadow:0 0 2px #101214 }
+.mf-motion .motion-playhead:not([style*="left"]) { display:none }
+.mf-motion .motion-playhead::before { content:""; border:5px solid transparent; border-top:7px solid #f7fbff; position:absolute; top:-2px; left:-4.5px }
+.mf-motion .mo-foot output { margin-right:auto; font-size:13px; color:#bec7ce; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.mf-motion .mo-foot button { min-height:30px; background:#24292f; border-color:#393f45; color:#e4e9ed; padding:0 9px }
+.mf-motion .mo-foot button:hover:not(:disabled) { background:#343d42 }
+.mf-motion .mo-foot button:not(:disabled) svg { color:var(--mo-active) }
+@container (max-width:575px) {
+  .mf-motion .mo-foot button[data-do=trash] span { display:none }
+  .mf-motion button { padding:0 7px; gap:5px; font-size:12.5px }
+  .mf-motion .mo-foot button { padding:0 7px }
+  .mf-motion .mo-foot output { font-size:12px }
+}
+@container (max-width:450px) {
+  .mf-motion .mo-foot button[data-do=flat] span { display:none }
+  .mf-motion .mo-foot { gap:4px }
+  .mf-motion .mo-grid span { font-size:11.5px }
+}

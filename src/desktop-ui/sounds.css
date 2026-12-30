@@ -1,0 +1,70 @@
+body{--space:clamp(9px,1.35vh,18px)}
+#console{height:clamp(411px,calc(100dvh - clamp(56px,7vh,69px) - 32px - var(--space)*5 - clamp(62px,8.5vh,86px) - 188px),800px)}
+#soundBar{height:36px;flex-shrink:0;gap:7px;min-width:0}
+#soundBar button{color:var(--ink);height:34px;border-radius:8px;gap:7px;flex-shrink:0;font-size:13px;font-weight:550;padding:0 12px}
+#soundBar button:hover:not(:disabled){background:#dfede6;color:#045944}
+#soundBar .icon{color:#4d6962;padding:0;width:33px;min-width:30px}
+#soundBar button svg{flex-shrink:0}
+#soundActions{gap:0}
+#soundBar #deleteSound:hover:not(:disabled){color:#9e3e28;background:#f8e9df}
+#soundBar .sep{background:#c9d8d0;height:19px;width:1px}
+#soundBar #soundList{padding:0 7px 0 2px;font-size:15px;gap:8px}
+#soundList b{font-size:12px;background:#dfe9e3;border-radius:5px;color:#234c41;padding:1px 6px}
+#soundList svg{width:14px}
+#soundTabs{position:relative;display:flex;gap:5px;max-width:100%;min-width:0;overflow:auto hidden;scrollbar-width:none;flex:0 1 auto;padding:1px 0}
+#soundTabs button,#soundBar #copyElement,#soundBar #exportSounds{border:1px solid #d5e0d9;background:#fff}
+#soundTabs button{max-width:min(201px,100%);color:#516c63}
+#soundTabs span,.switchRow span,.soundRow label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#soundTabs button[aria-pressed=true],#soundTabs button[aria-pressed=true]:hover{color:#fff;background:#166551;border-color:#166551}
+#soundTabs button[aria-pressed=true] svg{color:#9eeac9}
+#soundBar #addSound{background:transparent;color:#0b7159;border:1px dashed #91b5a6}
+#soundBar #copyElement:not(:disabled),#soundBar #exportSounds{color:#08634e}
+#soundBar #copyElement:hover:not(:disabled),#soundBar #exportSounds:hover,#soundBar #addSound:hover:not(:disabled){background:#e2f4eb;border-color:#91b5a6}
+#soundTabs button:focus-visible{outline-offset:-3px}
+#soundBar .spacer{flex:1 1 0;min-width:0}
+dialog.soundDialog{max-width:min(510px,95vw);background:#192522;border:1px solid #44534d}
+dialog.soundDialog #dialog>p,dialog.soundDialog #dialog form p,.toSound p{color:#b4c9c1;overflow-wrap:anywhere}
+dialog.soundDialog #dialog .warning{color:#ffb99b}
+#soundForm label,.partForm label{display:grid;gap:6px;margin-bottom:15px;font-size:13px;font-weight:550;color:#ecf5f2}
+.soundDialog :is(input.field,select){width:100%;min-width:0;max-width:100%;height:39px;font-size:15px;font-weight:450;background:#101b19;border:1px solid #4a6259;border-radius:8px;color:#fff;padding:0 11px;text-overflow:ellipsis}
+#soundForm .primary,.soundDialog .primary{background:#95e3bf;color:#103128}
+.partForm .row,.partForm label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.partForm .row{gap:9px}
+.toSound{background:#243a33;border-radius:10px;padding:13px 15px;margin-bottom:18px;overflow-wrap:anywhere}
+.toSound b{font-size:13px;color:#9be6c5}
+#dialog .toSound p{margin:5px 0 0;font-size:13px;line-height:1.55}
+.soundDialog .row{gap:9px}
+.soundRows{margin:10px 0 17px;max-height:min(45vh,475px);overflow:auto;scrollbar-color:#608378 transparent}
+.soundRow{border-bottom:1px solid #ffffff15;min-height:44px}
+.soundRow label,.switchRow{flex:1;min-width:0;cursor:pointer;height:42px}
+.soundRow label span,.switchRow span{text-align:left;flex:1}
+.switchRow[aria-pressed=true]{color:#a1ecca;background:#2c423b}
+.soundRow small,.allSounds small{white-space:nowrap;font-size:12px;color:#a6c1b6}
+.soundDialog input[type=checkbox]{accent-color:#92e2be;width:16px;height:16px;flex-shrink:0;cursor:pointer}
+dialog.batchDialog{max-width:min(640px,95vw)}
+.allSounds{padding:7px 0;border-bottom:1px solid #586e64}
+.allSounds label{cursor:pointer;color:#abefd2;font-weight:600}
+#dialog #batchInfo{max-height:80px;overflow:auto;font-size:13px;color:#9be6c5}
+@media(max-height:820px){
+ body{--space:9px}
+ #console{height:calc(100dvh - 383px);min-height:395px}
+}
+@media(max-height:765px){
+ body{--space:8px;grid-template-rows:52px minmax(0,1fr) 26px}
+ body>footer{font-size:11px}
+ #console{height:calc(100dvh - 370px);min-height:380px}
+ #quick button,#browse{height:55px}
+}
+@media(max-width:1190px){
+ #soundBar{gap:5px}#soundBar button{gap:5px;padding:0 9px}
+ #soundBar .icon{width:30px}
+ #soundBar #soundList span{display:none}
+}
+#soundBar{position:sticky;top:0;z-index:5;background:var(--paper);box-shadow:0 4px var(--paper)}
+#soundBar #demoSound{color:#46655c;font-weight:450}
+#soundBar #demoSound:hover{color:#095c48;background:#e0ede6}
+#soundBar #cloneSound{padding:0 9px;width:auto}
+#soundBar #cloneSound span{font-size:12px}
+#previewPart{font-size:13px}
+@media(max-width:1290px){#cloneSound span{display:none}#soundBar #cloneSound{width:30px;padding:0}}
+@media(max-width:990px){#soundBar #demoSound{display:none}}

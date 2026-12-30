@@ -1,0 +1,60 @@
+#cycleTab.enabled:after{content:'';width:6px;aspect-ratio:1;border-radius:50%;background:#96edcb}
+#cycle{position:absolute;inset:0;display:grid;grid-template-rows:34px minmax(0,1fr) 32px 35px;gap:clamp(7px,1.3vh,17px);padding:clamp(9px,1.4vh,18px) clamp(13px,1.42vw,25px);background:#122020;color:#dfece7;container-type:inline-size}
+#cycle button:not(.joinGrip),#cycleHelp button{font-size:13px;font-weight:570;gap:7px;min-height:32px;color:#c5d5d3;border:1px solid #3a514c;background:#1f3130}
+#cycle button:not(.joinGrip):hover:not(:disabled),#cycleHelp button:hover{border-color:#69bfa0;color:white;background:#2c4742}
+#cycle button svg{width:16px;height:16px}
+#cycleHead{gap:9px}
+#cycle button#cycleToggle{font-size:15px;letter-spacing:-.2px;font-weight:620;padding:0 6px 0 0;background:none;color:white;border:0;gap:10px}
+#cycleToggle i{display:flex;width:34px;height:19px;border-radius:14px;padding:3px;background:#86a29d;align-items:center}
+#cycleToggle i:after{content:'';width:13px;height:13px;background:#122322;border-radius:50%}
+#cycleToggle.on i{background:#96e6c6}#cycleToggle.on i:after{transform:translateX(15px)}
+#cycle #seamTest{background:#95e6c6;color:#10271e;border:0;padding:0 15px}
+#cycle #seamTest:hover:not(:disabled){background:#b4ffdb;color:#183a2b}
+#cycle button#seamBefore.on,#cycle button#seamTest.on{background:#ffbc91;color:#302013}
+#joinView{position:relative;min-height:0;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#112729 0%,#101a1e 49.9%,#5f796e 50%,#201f20 50.1%,#292320 100%);border:1px solid #38514d}
+#joinGraph{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#joinHead{position:absolute;display:flex;align-items:center;justify-content:space-between;top:6px;left:13px;right:13px;pointer-events:none;font-size:12px;font-weight:560}
+#joinHead span:first-child{color:#99edcd}
+#joinHead span:last-child{color:#ffc49c}
+#joinHead strong{position:absolute;left:50%;transform:translate(-50%,0);color:#e8f2ed;border-radius:4px;padding:0 6px;background:#203333;text-shadow:0 1px 3px #0005;font-weight:550}
+#joinZone{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#97e2b814,#aadfd22b,#fac59b14);border-inline:1px dashed #edf8d190;min-width:2px;pointer-events:none}
+#cycle.inactive #joinZone{display:none}
+#cycle .joinGrip{position:absolute;top:0;bottom:0;min-height:0;padding:0;width:24px;cursor:ew-resize;touch-action:none;pointer-events:auto;border:0;background:transparent}
+#cycle .joinGrip:after{content:'';width:10px;height:25px;border:1px solid #e6fff6;border-radius:4px;background:linear-gradient(90deg,#d7f0e2 28%,#527466 28% 39%,#d7f0e2 39% 61%,#527466 61% 72%,#d7f0e2 72%);box-shadow:0 1px 6px #020e0c88}
+#cycle .joinGrip:hover:after{filter:brightness(1.16)}
+#joinLeft{right:100%;justify-content:flex-end}#joinRight{left:100%;justify-content:flex-start}
+#joinMark{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 4px #0f201daa}
+#widthRow{gap:16px;font-size:14px}
+#widthRow label{font-weight:550;color:#e3ede8}#seamRange{flex:1;min-width:80px;--fill:#84deba;touch-action:none}
+#seamRange::-webkit-slider-thumb{border:2px solid #a2edce;background:#dbffed;box-shadow:0 0 0 3px #16302a}
+#seamWidth{min-width:58px;font-size:14px;font-variant-numeric:tabular-nums;color:#a6f1d2;font-weight:600;text-align:right}
+#cycle button.on:not(.joinGrip):not(#cycleToggle):not(#seamTest):not(#seamBefore){background:#28483c;border-color:#528575;color:#a4f0d2}
+#loopShapes{gap:8px}#loopShapes button{flex:1;min-width:0;height:100%}
+#cycleHelp{gap:12px;padding:0 19px;font-size:13px;color:#bed3ce;justify-content:space-between;background:#192b29}
+#cycleHelp button{color:#a7e7c9;flex-shrink:0;min-height:30px}
+#joinHint{line-height:1.26}
+.mf-motion .mo-bridge{top:0;bottom:0;background:#91eee512;border-color:#8ae5c385;border-width:0;border-style:dashed}
+.mo-bridge.left{left:0;border-right-width:1px}
+.mo-bridge.right{right:0;border-left-width:1px}
+#cycleTab.enabled:not(.on){color:#9bedc9}
+@media(max-height:820px){
+ #cycle{grid-template-rows:31px minmax(0,1fr) 30px 31px;gap:7px;padding-block:9px}
+ #cycle button:not(.joinGrip){min-height:30px}
+ #cycleHelp{font-size:12px;padding-inline:14px}
+}
+@media(max-width:1270px){#padnav button{font-size:13px;padding:0 6px;gap:5px}#padnav{gap:3px;padding-inline:8px}}
+@media(max-width:1180px){
+ #padnav button:not(.icon){font-size:13px;padding-inline:7px}
+ #padnav button:not(.icon) svg{display:none}
+ #cycleHelp{font-size:12px;padding-inline:12px}
+ #cycle button:not(.joinGrip){font-size:12px}
+}
+@media(max-width:1090px){
+ #padnav button:not(.icon){font-size:12px;padding-inline:5px}
+ #padnav #takeState{margin-right:1px}
+}
+@container(max-width:650px){
+ #loopShapes{gap:6px}#cycle #loopShapes button{gap:5px;padding:0 6px}
+ #widthRow{gap:10px}#cycle button#cycleToggle{font-size:14px}
+}
+@container(max-width:570px){#loopShapes button svg{display:none}}
