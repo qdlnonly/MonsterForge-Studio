@@ -5,7 +5,7 @@ function displayTheme(){
  b.innerHTML=I(dark?'sun':'moon',19);
  b.title=dark?'Включить светлую тему':'Включить тёмную тему';
  b.setAttribute('aria-label',b.title);
- window.chrome?.webview?.postMessage('forge-theme:'+mode)
+ window.forgePortable?.theme(mode)
 }
 displayTheme();
 $('#themeToggle').onclick=()=>{
@@ -15,6 +15,7 @@ $('#themeToggle').onclick=()=>{
  displayTheme();
  drawTracks()
 };
+window.addEventListener('forge-busy',e=>notify(e.detail));
 $('#q').oninput=drawShelf;
 $('#likes').onclick=()=>{favorites=!favorites;drawShelf()};
 $('#filter').onclick=e=>popup(e.currentTarget,['Все семейства',...families].map((n,i)=>[i-1===family?'check':'right',n,()=>{family=i-1;drawShelf()},i-1===family]));

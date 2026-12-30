@@ -3,7 +3,7 @@ function download(file,bytes,ext){
  let url=URL.createObjectURL(new Blob([bytes],{type:ext==='.wav'?'audio/wav':'application/octet-stream'}));
  let a=document.createElement('a');a.href=url;a.download=file.replace(/[<>:"\/\\|?*\x00-\x1f]/g,'-').slice(0,90)+ext;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),120000);
- if(!window.chrome?.webview){notify('Файл передан браузеру · '+a.download);if(ext==='.forge'){pending=null;updateHistory()}}
+ if(!window.forgePortable){notify('Файл передан браузеру · '+a.download);if(ext==='.forge'){pending=null;updateHistory()}}
 }
 window.addEventListener('forge-download',e=>{
  let {extension,status,name}=e.detail;
@@ -181,7 +181,7 @@ function guide(){
  '<p><b>8. Нарисуй обработку.</b> В окне эффектов выбери «Автоматизация и нормализация». Меняй силу эффекта, громкость и яркость по времени. «По LUFS» выровняет громкость, «По пику» задаст максимум.</p>'+
  '<p><b>9. Получи несколько исполнений.</b> Над шкалой выбери «Эмоции и дубли». Прослушай эмоции, отметь понравившиеся дубли и добавь их в проект или сразу запиши в WAV. Формат меняется по стрелке у «Экспорт WAV».</p>'+
  '<p><b>Оформление.</b> Нажми солнце или луну вверху, рядом с кнопкой отмены. Тема сохраняется на этом компьютере и не входит в проект.</p>'+
- '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.1.1 · Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
+ '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.2.0 · Автономная версия для Windows. Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
  '<details><summary>Слои, клавиши и файлы</summary><p>Потяни слой за середину, чтобы сдвинуть его. Края меняют длину. Верхние углы и точки изгиба задают плавный вход и выход. «Развернуть» откроет масштаб и точные значения.</p><p>W — записать нарастание напора. A — сравнить с исходным тембром. 1–4 — выбрать вариант, R — обновить предложения. Ctrl + S сохраняет .forge вместе с жестами и записями. Ctrl + E экспортирует WAV.</p></details>'+
  '<details><summary>Полевые записи и авторы</summary><p>Yellowstone National Park · National Park Service, Public Domain. Коллекция Sound Library. Источники и фрагменты указаны в файле SOURCES.md.</p><p>Shan Burson — бизон, вапити, лисица, журавль, казарка. Dan Bergum — фырканье гризли. David Restivo — ворон. Neal Herbert — лягушки. Jennifer Jerrett, NPS и MSU Acoustic Atlas — рык гризли, волки, койот, гагара.</p></details>')
 }

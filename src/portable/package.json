@@ -1,0 +1,9 @@
+{
+  "name": "monsterforge-studio",
+  "productName": "MonsterForge Studio",
+  "description": "Редактор голосов существ",
+  "version": "1.2.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "main": "entry.cjs"
+}

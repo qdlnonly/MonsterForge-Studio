@@ -1,9 +1,7 @@
 /dist/
 /src/desktop-preview/
 /src/desktop-native-test/
-/src/desktop-host/*.nupkg
-/src/desktop-host/test/
-/src/desktop-host/dist/
+/src/desktop-host/
 /src/desktop-ui/testsyntax.js
 /src/desktop-ui/Changes.wav
 /src/desktop-dsp/*.wav

@@ -1,8 +1,6 @@
 "use strict";
 // node src/desktop-dsp/wave-test.cjs
 const assert = require("node:assert/strict");
-const {readFileSync} = require("node:fs");
-const {runInNewContext} = require("node:vm");
 require("./wave.js");
 require("./seam.js");
 const {encode} = StudioWav;
@@ -116,34 +114,3 @@ for (const bits of [16,24]) {
 const long = encode(new Float32Array(19.5*24000),48000,24,true);
 assert.equal(long.length,2808112);
 console.log("PASS periodic seams, FIR response through 11.4 kHz, peak protection and 19.5 s export");
-
-// Isolate the browser-side transport. The host asks for just one WAV at a time.
-const listeners = new EventTarget(), queue = [];
-const context = {btoa, CustomEvent, setTimeout, clearTimeout,
-  addEventListener:listeners.addEventListener.bind(listeners),
-  removeEventListener:listeners.removeEventListener.bind(listeners),
-  dispatchEvent:listeners.dispatchEvent.bind(listeners),
-  forgeBatchStream:true, chrome:{webview:{postMessage:text=>queue.push(JSON.parse(text))}}
-};
-runInNewContext(readFileSync(require.resolve("./wave.js"),"utf8"),context);
-const {batch} = context.StudioWav;
-const files = Array.from({length:64},(_,i)=>({name:"Голос "+i+".wav",bytes:i===63?long:encode(probe)}));
-batch(files);
-assert.throws(()=>batch(files));
-for(let i=0;i<64;i++) {
-  if(i) listeners.dispatchEvent(new CustomEvent("forge-wav-next",{detail:{index:i}}));
-  assert.equal(queue.length,1);
-  const request = queue.shift();
-  assert.equal(request.type,"forge-wavs");
-  assert.equal(request.index,i);
-  assert.equal(request.total,64);
-  assert.equal(request.files.length,1);
-  assert.equal(request.files[0].name,files[i].name);
-  assert.equal(request.files[0].data,Buffer.from(files[i].bytes).toString("base64"));
-}
-listeners.dispatchEvent(new CustomEvent("forge-wavs",{detail:{status:"saved"}}));
-batch(files.slice(0,2));
-listeners.dispatchEvent(new CustomEvent("forge-wavs",{detail:{status:"error"}}));
-listeners.dispatchEvent(new CustomEvent("forge-wav-next",{detail:{index:1}}));
-assert.equal(queue.length,1,"error must stop transmission");
-console.log("PASS streamed 64-file handoff, acknowledgements and failure cleanup");

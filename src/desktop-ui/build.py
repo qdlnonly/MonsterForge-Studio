@@ -20,10 +20,6 @@ data={'logo':read('mark.svg'),'styles':read('style.css')+read('more.css')+read('
 html=read('view.html')
 for k,v in data.items():html=html.replace('%%'+k+'%%',v)
 (dist/'index.html').write_text(html,encoding='utf-8')
-host=work/'desktop-host/dist'
-if host.exists():
- for name in ['MonsterForge.exe','WebView2Loader.dll','Microsoft.Web.WebView2.WinForms.dll','Microsoft.Web.WebView2.Core.dll','WebView2-LICENSE.txt','WebView2-NOTICE.txt']:
-  shutil.copy2(host/name,dist/name)
 shutil.copy2(repo/'SOURCES.md',dist/'SOURCES.md')
 for source,dest in [('LICENSE','LICENSE'),('GUIDE.md','README.md'),('THIRD_PARTY.md','THIRD_PARTY.md')]:
  f=repo/source

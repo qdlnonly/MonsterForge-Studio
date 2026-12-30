@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtCore import QRectF
 from struct import pack
 root=Path(__file__).parent
-ico=root.parent/'desktop-host'/'app.ico'
+ico=root.parent/'portable'/'app.ico'
 svg=QSvgRenderer(str(root/'mark.svg'))
 imgs=[]
 for n in [16,24,32,48,64,128,256]:

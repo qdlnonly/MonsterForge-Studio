@@ -74,7 +74,7 @@ function batchSound(s){
 function exportSounds(list,backToTakes){
  if(batchBusy)return;
  pause();release();
- const native=window.forgeBatchAvailable&&window.chrome?.webview,sounds=Array.isArray(list)?list:projectSounds(),stems=wavStems(sounds);
+ const native=!!window.forgePortable,sounds=Array.isArray(list)?list:projectSounds(),stems=wavStems(sounds);
  const help=native?'Выбери звуки, затем папку. Если файл уже есть, к имени добавится номер.':'Браузер скачает ZIP с отдельным WAV для каждого выбранного звука.';
  modal('Экспорт звуков в WAV','<p>'+help+'</p>'+
  '<div id="batchSetup" class="row"><label>WAV · Моно<select id="batchFormat">'+formats.map((pair,i)=>'<option value="'+i+'">'+formatText(pair)+'</option>').join('')+'</select></label>'+
@@ -145,7 +145,20 @@ function exportSounds(list,backToTakes){
    }
    if(native){
     lock('save');report('Выбери папку для WAV');
-    StudioWav.batch(files)
+    const api=window.forgePortable;
+    let detail=await api.begin(files.length),written=0;
+    try{
+     while(detail.status==='ready'&&written<files.length){
+      const {name,bytes}=files[written];
+      report('Запись WAV · '+(written+1)+' из '+files.length);
+      detail=await api.write(written,name,bytes);
+      if(detail.status!=='error')written++
+     }
+    }catch{
+     api.cancel();
+     detail={status:'error',count:written,error:'Не удалось передать WAV.'}
+    }
+    window.dispatchEvent(new CustomEvent('forge-wavs',{detail}))
    }else{
     const archive=wavArchive(files);
     download(doc.title+' — WAV',archive,'.zip');lock(false);closeModal()

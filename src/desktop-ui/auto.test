@@ -187,8 +187,8 @@ await loadFile(new File([JSON.stringify(bad)],'x.forge'));test(eq(pcm,rel),'inva
  $('.batchCheck').click();test(!$('#batchStart').disabled&&$('#selectSounds').indeterminate,'partial selection');
  $('#batchStart').click();$('#batchCancel').click();await wait();
  test(!batchBusy&&!$('#modal').open&&!dirty(),'cancel batch before writing');
- if(window.chrome?.webview){
-  test(window.forgeBatchAvailable,'batch bridge ready');
+ if(window.forgePortable){
+  test(typeof window.forgePortable.write==='function','batch bridge ready');
   const end=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
   $('#exportSounds').click();$('#batchStart').click();
   const result=await Promise.race([end,wait(10000)]);
@@ -204,7 +204,7 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  $('#new').click();if($('#discard'))$('#discard').click();
  $('#demoSound').click();test(doc.title==='Ледяной дракон'&&doc.others.length===4&&!dirty(),'demo accessible');
  const head=pcm.slice();
- if(window.chrome?.webview){
+ if(window.forgePortable){
   const done=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
   $('#exportSounds').click();$('#batchStart').click();
   const r=await Promise.race([done,wait(10000)]);
@@ -310,7 +310,7 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  $('#batchFormat').value=3;$('#batchFormat').onchange();$('#batchNorm').value='peak';$('#batchNorm').onchange();
  $('#batchPeak').value=-6;$('#batchPeak').onchange();
  test(batchSound(soundData(doc)).fx.normal.peak===-6&&doc.fx.normal.peak===-1,'temporary batch settings');
- if(window.chrome?.webview){
+ if(window.forgePortable){
   const done=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
   $('#batchStart').click();const result=await Promise.race([done,wait(15000)]);
   test(result?.status==='saved'&&result.count===2&&!batchBusy,'48/24 native streamed drafts')

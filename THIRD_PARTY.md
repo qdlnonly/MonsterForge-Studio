@@ -8,7 +8,9 @@
 
 ## Компоненты Windows
 
-Windows-сборка включает Microsoft.Web.WebView2 1.0.2903.40. Условия распространения и уведомления из пакета Microsoft входят в комплект без изменений. См. [WebView2-LICENSE.txt](WebView2-LICENSE.txt) и [WebView2-NOTICE.txt](WebView2-NOTICE.txt). Отдельно установленный Microsoft Edge WebView2 Runtime предоставляется Microsoft на собственных условиях.
+В сборку для Windows x64 включён [Electron 45.8.3](https://github.com/electron/electron/releases/tag/v45.8.3). Встроенные Chromium и Node.js обеспечивают работу приложения на компьютере без установки отдельного браузера или инструментов разработки.
+
+Рядом с исполняемым файлом находятся неизменённые уведомления из дистрибутива Electron. Файл `Electron-LICENSE.txt` содержит лицензию MIT и сведения об авторах Electron. В `LICENSES.chromium.html` перечислены лицензии Chromium и его компонентов. Сохраняйте эти файлы при передаче комплекта. Файл `LICENSE` относится к самой MonsterForge Studio.
 
 ## Участие ИИ и собственные записи
 
