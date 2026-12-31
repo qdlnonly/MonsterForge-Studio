@@ -168,6 +168,9 @@
       this.air = knob(layer.air, 15);
       this.vib = knob(layer.vibrato, 22);
       this.gesture = knob(layer.gesture, 100);
+      this.steady = layer.steady === true;
+      // The gesture can articulate the voice independently of level.
+      this.drive = layer.action === "breath" ? .47 : .74;
       this.body = knob(layer.chest);
       this.split = knob(layer.split, 0);
       this.bend = Array.from({length: 9}, (_, k) => clamp(number(layer.bend && layer.bend[k]), -12, 12));
@@ -246,6 +249,16 @@
     set(p, m) {
       this.push = clamp(number(p));
       this.open = clamp(number(m, .3));
+      // Begin at the first control point, including in the real-time monitor.
+      // Subsequent moves still use the creature's own attack and inertia.
+      if (this.steady && !this.age && !this.cycle) {
+        this.p = this.push;
+        this.m = this.open;
+        const pressure = lerp(.59, this.p, this.gesture);
+        this.heat = this.surge = pressure > this.up ? 1 : 0;
+        this.gate = clamp((this.p - .01) * 23);
+        this.whistle = 1;
+      }
     }
     control() {
       // At minimum expression the player retains amplitude and the gate.
@@ -288,6 +301,10 @@
         this.ringStep = clamp(this.low * (.96 + .88 * m) * sqrt(tune), 69, this.rate * .18) * TAU / this.rate;
       }
       const next = clamp(hz * energy, this.type === S ? 1.4 : 20, this.type === S ? 640 : this.rate * .092) / this.rate;
+      // Start a percussive voice just past the 2 ms anti-click ramp.
+      // Waiting an entire strike period can cost the first 200 ms.
+      if (this.steady && this.type === S && !this.age && !this.cycle && this.gate)
+        this.a = max(0, 1 - next * this.rate * .002);
       if (!this.increment) this.increment = next;
       this.delta = (next - this.increment) / this.block;
       this.tapTarget = this.rate / clamp(this.pipeHz * (.93 + .26 * m + .024 * wob), 18, this.rate * .24);
@@ -307,7 +324,8 @@
       this.p += (this.push - this.p) * (this.push > this.p ? this.kRise : this.kFall);
       this.m += (this.open - this.m) * this.kJaw;
       const p = lerp(.59, this.p, this.gesture), m = lerp(.5, this.m, this.gesture);
-      this.gate += (clamp((this.p - .01) * 23) - this.gate) * this.kGate;
+      const gatePressure = this.steady ? this.push : this.p;
+      this.gate += (clamp((gatePressure - .01) * 23) - this.gate) * this.kGate;
       this.heat += (this.surge - this.heat) * this.kHeat;
       // Separate random streams keep the pitch gesture and cycle variations
       // independent of the number of noise samples at the device rate.
@@ -347,7 +365,8 @@
       } else if (this.type === J) {
         // A turbulent jet starts to whistle, then changes register. The
         // return threshold is lower, so releasing follows a different path.
-        this.whistle += this.kWhistle * (clamp((p - .11) * 3) - this.whistle);
+        // Do not fade the jet in and out again as pressure changes.
+        this.whistle += this.kWhistle * ((this.steady ? 1 : clamp((p - .11) * 3)) - this.whistle);
         const harmonic = sin(TAU * this.b + this.lo * (.32 + this.grit));
         const whistle = sin(TAU * this.a + (.075 + .24 * this.tension + .18 * this.grit) *
           harmonic + this.lo * (.11 + 1.34 * this.grit));
@@ -428,9 +447,10 @@
       this.lagged += this.kRefl * (echo - this.lagged);
       this.tremolo += this.kGate * (this.tremoloTarget - this.tremolo);
       out *= (1 - this.tremolo) * (1 + .46 * this.pulses);
-      this.pipe[this.ptr] = .59 * out * this.p + this.lagged * this.damping;
+      const drive = this.steady ? this.drive : this.p;
+      this.pipe[this.ptr] = .59 * out * drive + this.lagged * this.damping;
       this.ptr = (this.ptr + 1) & this.mask;
-      const z = this.gain * (.77 * this.p * out + this.echoGain * this.lagged) * this.gate;
+      const z = this.gain * (.77 * drive * out + this.echoGain * this.lagged) * this.gate;
       this.last += this.kDC * (z - this.last);
       const clean = z - this.last;
       return .77 * clean / sqrt(1 + clean * clean);
@@ -485,7 +505,8 @@
       }
     }
     if (!seam) {
-      const fadeIn = min(96, length), fadeOut = min(336, length);
+      const fadeIn = min(layer.steady ? 48 : 96, length);
+      const fadeOut = min(layer.steady ? 72 : 336, length);
       for (let i = 0; i < fadeIn; i++) out[i] *= smooth(i / fadeIn);
       for (let i = 0; i < fadeOut; i++) out[length - i - 1] *= smooth(i / fadeOut);
     }

@@ -6,7 +6,11 @@ function audioReady(){
 function soundNode(a,repeat,offset){
  audioReady();let b=ctx.createBuffer(1,a.length,sr);b.copyToChannel(a,0);
  let source=ctx.createBufferSource(),g=ctx.createGain();
- g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(1,ctx.currentTime+.008);
+ // At a protected onset play the same attack that is written to WAV.
+ // Seeking and jumping into an active loop still need a short ramp.
+ if(offset>0||a[0]!==0){
+  g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(1,ctx.currentTime+.008)
+ }
  source.buffer=b;source.loop=repeat;source.connect(g);g.connect(master);
  let now=ctx.currentTime;source.start(now,offset);
  return{source,g,now,offset,d:b.duration}

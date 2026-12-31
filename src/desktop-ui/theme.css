@@ -105,15 +105,15 @@ header .combo{flex-shrink:0}
 [data-theme=dark] #fine :is(#steer,#steer svg){color:#c5d9d3}
 
 /* Use the same clip and envelope colours in both timeline views. */
-[data-theme=dark] #layerpanel button,[data-theme=dark] #layerpanel #seam{color:#cfdfdc}
+[data-theme=dark] #layerpanel button,[data-theme=dark] #layerpanel :is(#seam,#steady){color:#cfdfdc}
 [data-theme=dark] #layerpanel :is(#add,#openTakes){background:#203631;color:var(--mint);border-color:#3a5b53}
 [data-theme=dark] #layerpanel :is(#add,#openTakes):hover{background:#2b493e;color:var(--mint-hover)}
 [data-theme=dark] #seamOptions{border-color:#46615a}
-[data-theme=dark] #seam i{background:#536668}
-[data-theme=dark] #seam i:before{background:#e2eeed}
-[data-theme=dark] #layerpanel #seam.on{color:var(--mint);background:none}
-[data-theme=dark] #seam.on i{background:var(--mint)}
-[data-theme=dark] #seam.on i:before{background:#12352c}
+[data-theme=dark] :is(#seam,.steady) i{background:#536668}
+[data-theme=dark] :is(#seam,.steady) i:before{background:#e2eeed}
+[data-theme=dark] #layerpanel :is(#seam,#steady).on{color:var(--mint);background:none}
+[data-theme=dark] :is(#seam,.steady).on i{background:var(--mint)}
+[data-theme=dark] :is(#seam,.steady).on i:before{background:#12352c}
 [data-theme=dark] :is(#tracks,#bigtracks){--wave-selected:#90ecc7;--wave-idle:#b5c7d7}
 [data-theme=dark] :is(#tracks,#bigtracks) .ruler span{color:var(--dim)}
 [data-theme=dark] :is(#tracks,#bigtracks) .ruler span:before{background:#486064}

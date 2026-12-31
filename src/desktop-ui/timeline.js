@@ -21,10 +21,24 @@ function openTracks(){
  let change=d=>{zoom=clamp(zoom+d,1,6);$('#factor').textContent=100*zoom+' %';$('#zoomout').disabled=zoom===1;$('#zoomin').disabled=zoom===6;drawTracks()};
  $('#zoomin').onclick=()=>change(1);$('#zoomout').onclick=()=>change(-1);change(0);details()
 }
+function bindSteady(button,l){
+ const on=!!l.steady;
+ button.setAttribute('aria-checked',String(on));
+ button.classList.toggle('on',on);
+ button.title='Слой '+(doc.selected+1)+' · '+(on?
+  'Выключи, чтобы громкость снова следовала за напором.':
+  'Убрать нарастание и затухание от жеста. Переходы и кривая громкости сохранятся.');
+ button.onclick=()=>{
+  if(gesture||stroke)return;
+  edit(layer=>{layer.steady=!layer.steady},!voice);
+  if(wide)$('#wideSteady').focus({preventScroll:true})
+ }
+}
 function details(){
  if(!wide)return;
  let l=active();
- $('#detail').innerHTML='<div class="row"><h3>Слой '+(doc.selected+1)+' · '+names[l.preset]+' · '+(shapeLabel(l)||(l.live&&l.drawn?'Свой жест':actions[l.action]))+'</h3><span class="spacer"></span><button id="clone" class="box" '+(doc.layers.length===8?'disabled':'')+'>'+I('copy',16)+'Дублировать</button></div><div class="grid-detail">'+knobs(['offset','duration','level','fi','fo','bi','bo'])+'</div>';
+ $('#detail').innerHTML='<div class="row"><h3>Слой '+(doc.selected+1)+' · '+names[l.preset]+' · '+(shapeLabel(l)||(l.live&&l.drawn?'Свой жест':actions[l.action]))+'</h3><span class="spacer"></span><button id="wideSteady" class="steady" role="switch"><i></i>Ровная громкость</button><button id="clone" class="box" '+(doc.layers.length===8?'disabled':'')+'>'+I('copy',16)+'Дублировать</button></div><div class="grid-detail">'+knobs(['offset','duration','level','fi','fo','bi','bo'])+'</div>';
+ bindSteady($('#wideSteady'),l);
  $('#clone').onclick=()=>addLayer(l.action,true);
  attachKnobs()
 }
@@ -65,6 +79,7 @@ function makeFade(l,mode){
  return (v?'<svg class="envelope" preserveAspectRatio="none" style="'+s+':0;width:'+per+'%" viewBox="0 0 100 100"><path d="'+path+' L100 0 L0 0Z" fill="#121217a8"/><path d="'+path+'" stroke="#fff4dd" stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none"/></svg><i data-how="'+(isIn?'bi':'bo')+'" class="bend" title="Изгиб кривой" style="'+s+':calc('+per/2+'% - 5px);top:calc('+cy+'% - 5px)"></i>':'')+'<i title="'+(isIn?'Нарастание':'Затухание')+'" data-how="'+mode+'" style="'+s+':max(-1px,calc('+per+'% - 5px))" class="corner"></i>'
 }
 function drawTracks(){
+ bindSteady($('#steady'),active());
  $('#add').disabled=doc.layers.length>=8;$('#lc').textContent=doc.layers.length;
  let scale=gesture?.scale||Math.max(2.5,Math.ceil(Math.max(...doc.layers.map(l=>l.duration+l.offset))*2.2)/2);
  for(let root of [$('#tracks'),$('#bigtracks')].filter(Boolean)){

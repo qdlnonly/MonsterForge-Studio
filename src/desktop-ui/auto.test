@@ -19,6 +19,20 @@ await primeLive();test(liveNode instanceof AudioWorkletNode||liveNode instanceof
  test(root.dataset.theme===from&&getComputedStyle($('#right')).backgroundColor===ink,'theme restored');
  if(prev===null)localStorage.removeItem('mf-theme');else localStorage.setItem('mf-theme',prev)
 }
+{
+ const control=$('#steady'),snapshot=stamp();
+ test(active().steady&&control.getAttribute('aria-checked')==='true','new layers start steady');
+ control.click();
+ test(!active().steady&&control.getAttribute('aria-checked')==='false'&&!eq(orig,pcm)&&voice,'toggle level and listen');
+ const moving=pcm.slice();
+ $('#expand').click();
+ test($('#wideSteady').getAttribute('aria-checked')==='false','expanded layer switch');
+ $('#wideSteady').click();
+ test(control.getAttribute('aria-checked')==='true'&&eq(orig,pcm)&&!!voice,'steady audio and two switches in sync');
+ $('#dismiss').click();pause(true);
+ $('#undo').click();test(eq(moving,pcm)&&!active().steady,'undo level mode');
+ $('#undo').click();test(eq(orig,pcm)&&stamp()===snapshot&&!dirty(),'undo restores original setting');
+}
 const prior=localStorage.getItem(shelfKey);
 try{
   $('#library').click();$('#pathName').value='Новый тест';$('#storePath').requestSubmit();
@@ -99,6 +113,10 @@ $('#add').click();$$('#popover button')[2].click();$('#expand').click();knob('of
 $('#expand').click();knob('duration',2,'#detail');knob('fi',.5,'#detail');knob('fo',.5,'#detail');
 let dur=$('#detail [data-key=duration] input');dur.value=.2;dur.oninput();dur.value=2;dur.oninput();dur.onchange();
 test(active().fi===.5&&active().fo===.5,'gesture memory');
+$('#wideSteady').click();pause(true);
+test(!active().steady&&doc.layers[0].steady&&active().fi===.5&&active().fo===.5,'per-layer mode keeps fades');
+$('#bigtracks .clipname').click();
+test(active().steady&&$('#wideSteady').getAttribute('aria-checked')==='true','sync on selection');
 $('#dismiss').click();replaceDocument(initial());if($('#discard'))$('#discard').click();test(eq(orig,pcm),'reset document')
 
 

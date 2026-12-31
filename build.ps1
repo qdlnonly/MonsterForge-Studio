@@ -15,6 +15,8 @@ try {
             node "src/desktop-dsp/$script"
             if ($LASTEXITCODE -ne 0) {throw "DSP test failed: $script"}
         }
+        node src/desktop-ui/steady-test.cjs
+        if ($LASTEXITCODE -ne 0) {throw 'Layer level test failed'}
         node src/desktop-ui/character-test.cjs
         if ($LASTEXITCODE -ne 0) {throw 'Character test failed'}
         node src/desktop-dsp/test.js --hybrid

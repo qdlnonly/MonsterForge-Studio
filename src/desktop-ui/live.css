@@ -101,10 +101,10 @@ main{width:100%;max-width:1920px;margin:auto;display:flex;gap:var(--space);paddi
 #layerpanel button{color:#38534d;font-size:13px}
 #layerpanel #add{background:#ebf6f0;color:#12654e;margin-left:10px}
 #layerpanel #add:hover{background:#dbf2e7}
-#layerpanel #seam{color:#31473e}#seam i{display:block;width:31px;height:18px;border-radius:15px;background:#cedad5;padding:3px}
-#seam i:before{content:'';display:block;width:12px;height:12px;background:white;border-radius:50%;box-shadow:0 1px 3px #23312c33}
-#layerpanel #seam.on{background:transparent;color:#0f6f5a;border-color:transparent}
-#seam.on i{background:#157660}#seam.on i:before{transform:translateX(13px)}
+#layerpanel :is(#seam,#steady){color:#31473e}:is(#seam,.steady) i{display:block;width:31px;height:18px;border-radius:15px;background:#cedad5;padding:3px}
+:is(#seam,.steady) i:before{content:'';display:block;width:12px;height:12px;background:white;border-radius:50%;box-shadow:0 1px 3px #23312c33}
+#layerpanel :is(#seam,#steady).on{background:transparent;color:#0f6f5a;border-color:transparent}
+:is(#seam,.steady).on i{background:#157660}:is(#seam,.steady).on i:before{transform:translateX(13px)}
 #seamOptions{border-color:#cedad5}
 #tracks{padding:0;--cap:clamp(155px,14vw,235px)}
 #tracks .ruler span{color:#61756d}#tracks .ruler span:before{background:#bbcfc6}
@@ -232,4 +232,17 @@ dialog .mutation.on b{color:#baf3da}
  #actions svg{display:none}#gestures{padding-inline:10px}
  #padnav button:not(.icon){font-size:12px}
  #padnav button.icon{min-width:27px;width:27px}
+}
+
+#layerpanel .steady,#wideSteady{white-space:nowrap;gap:7px}
+#layerpanel .section-head{flex-wrap:wrap;row-gap:2px}
+@media(max-width:1210px){
+ #layerpanel .section-head{gap:4px}
+ #layerpanel .section-head button{padding-inline:6px;gap:5px}
+ #layerpanel #add{margin-left:3px}
+ #layerpanel #seamOptions svg{display:none}
+}
+@media(max-width:1110px){
+ #layerpanel .section-head button{font-size:12px}
+ #layerpanel :is(#openTakes,#expand) svg{display:none}
 }

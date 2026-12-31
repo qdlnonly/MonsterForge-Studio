@@ -109,7 +109,7 @@ const copyKinds={
  recording:['Запись, подмес и зерно','Скопирует исходную запись и её настройки. В проекте хранится один экземпляр каждой загруженной записи.'],
  cycle:['Форма и настройки цикла','Перенесёт режим и ширину стыка для всего звука и форму цикла для выбранного слоя. Исходный жест сохранится.'],
  fx:['Эффект и эквалайзер','Перенесёт эффект, его кривые, эквалайзер, выходной уровень и нормализацию на весь звук. Слои останутся прежними.'],
- timing:['Положение, длина и переходы','Перенесёт смещение, длину слоя, время и форму нарастания и затухания.']
+ timing:['Положение, длина и переходы','Перенесёт смещение, длину слоя, режим «Ровная громкость», время и форму нарастания и затухания.']
 };
 function copyInto(destination,s,source,kind){
  if(kind==='fx'){destination.fx=copy(s.fx);return}
@@ -126,6 +126,7 @@ function copyInto(destination,s,source,kind){
   }
   const fields={voice:[...toneKeys.filter(k=>!['mix','grain','recording','bend','amp'].includes(k)),'live'],curves:['bend','amp'],recording:['recording','mix','grain'],timing:['offset','duration','fi','fo','bi','bo']}[kind];
   for(const k of fields)l[k]=copy(source[k]);
+  if(kind==='timing')l.steady=!!source.steady;
   if(kind!=='timing'){l.basis=copy(tone(l));l.batch=0}
 
 }

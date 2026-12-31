@@ -441,7 +441,8 @@
         subRatio = lerp(secondary, subRatio, gestureDepth);
         inflection *= gestureDepth;
       }
-      const env = pressureEnv * max(.025, amplitude) * (1 + .17 * vibrato * lfo);
+      // Classic layers retain their pitch and mouth motion in steady mode.
+      const env = (layer.steady ? .84 : pressureEnv * max(.025, amplitude)) * (1 + .17 * vibrato * lfo);
       if (curved) inflection += bendAt(points, t);
       inflection += 2.6 * vibrato * wobble + (.32 + rough * 3.9) * slow + .49 * rough * flutter;
       const advance = clip(f0 * ratio(inflection), 20, 2600) / SR;
@@ -584,7 +585,7 @@
     if (sampleEnergy < 1e-11) mix = 0;
     const vg = cos(.5 * PI * mix) * .165 / max(.002, level(voiceEnergy, n));
     const sg = sin(.5 * PI * mix) * .165 / max(.003, level(sampleEnergy, n));
-    const attackFade = attack ? 48 : 96, releaseFade = 360;
+    const attackFade = layer.steady || attack ? 48 : 96, releaseFade = layer.steady ? 72 : 360;
     let peak = 0, energy = 0;
     for (let j = 0; j < n; j++) {
       const x = frames[j] * vg + (texture ? texture[j] * sg : 0);

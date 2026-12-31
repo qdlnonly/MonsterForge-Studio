@@ -195,7 +195,7 @@ module.exports=async function run(win,outputFolder) {
       return {tests,audio:liveNode.constructor.name,errors:window.__portableIssues};
     } finally {download=realDownload}`,120000);
   assert.deepEqual(result.errors,[],"Uncaught renderer errors");
-  assert(result.tests>=207,"Incomplete auto.test: "+result.tests);
+  assert(result.tests>=215,"Incomplete auto.test: "+result.tests);
   const wav=waves().length;
   assert.equal(wav,3+2+5+2,"Missing or overwritten native batch WAV files");
   return {tests:result.tests,audio:result.audio,roundtrip:true,wav};

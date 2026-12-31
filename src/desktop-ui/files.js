@@ -72,6 +72,9 @@ function checkProject(data){
  assert(p&&Array.isArray(p.layers)&&num(p.layers.length,1,8)&&Number.isInteger(p.selected)&&num(p.selected,0,p.layers.length-1));
  let layers=p.layers.map(l=>{
   let result={...validateTone(l),origin:validateTone(l.origin),basis:validateTone(l.basis)};
+  if(Object.hasOwn(l,'steady')){
+    assert(typeof l.steady==='boolean');result.steady=l.steady
+  }
   assert(typeof l.action==='string'&&Object.hasOwn(actions,l.action)&&typeof l.mute==='boolean'&&Number.isInteger(l.batch)&&num(l.batch,0,1e6));
   for(let k of ['duration','offset','fi','fo','bi','bo','level']){assert(num(l[k],props[k][5]??0,props[k][6]??100));result[k]=l[k]}
   if(data.version>=3){
@@ -180,8 +183,9 @@ function guide(){
  '<p><b>7. Добавь обработку.</b> Нажми F. «Эффекты и EQ» меняют весь звук. Выбери эффект, настрой его силу, подними или опусти точки на графике и сравни с вариантом «Без обработки». При записи мышью слышен чистый голос. Готовая обработка звучит при воспроизведении.</p>'+
  '<p><b>8. Нарисуй обработку.</b> В окне эффектов выбери «Автоматизация и нормализация». Меняй силу эффекта, громкость и яркость по времени. «По LUFS» выровняет громкость, «По пику» задаст максимум.</p>'+
  '<p><b>9. Получи несколько исполнений.</b> Над шкалой выбери «Эмоции и дубли». Прослушай эмоции, отметь понравившиеся дубли и добавь их в проект или сразу запиши в WAV. Формат меняется по стрелке у «Экспорт WAV».</p>'+
+ '<p><b>Ровная громкость.</b> Переключатель над шкалой действует на выбранный слой. Выключи его, чтобы громкость следовала за напором. В обоих режимах можно тянуть верхние углы слоя для плавного входа и выхода или рисовать кривую громкости.</p>'+
  '<p><b>Оформление.</b> Нажми солнце или луну вверху, рядом с кнопкой отмены. Тема сохраняется на этом компьютере и не входит в проект.</p>'+
- '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.2.0 · Автономная версия для Windows. Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
+ '<details><summary>О приложении и лицензии</summary><p>MonsterForge Studio 1.2.1 · Автономная версия для Windows. Разработано с помощью ИИ. Программа распространяется по лицензии PolyForm Noncommercial License 1.0.0. Полный текст находится в файле LICENSE и на сайте polyformproject.org/licenses/noncommercial/1.0.0. Для сторонних компонентов и полевых записей действуют отдельные условия, см. THIRD_PARTY.md.</p></details>'+
  '<details><summary>Слои, клавиши и файлы</summary><p>Потяни слой за середину, чтобы сдвинуть его. Края меняют длину. Верхние углы и точки изгиба задают плавный вход и выход. «Развернуть» откроет масштаб и точные значения.</p><p>W — записать нарастание напора. A — сравнить с исходным тембром. 1–4 — выбрать вариант, R — обновить предложения. Ctrl + S сохраняет .forge вместе с жестами и записями. Ctrl + E экспортирует WAV.</p></details>'+
  '<details><summary>Полевые записи и авторы</summary><p>Yellowstone National Park · National Park Service, Public Domain. Коллекция Sound Library. Источники и фрагменты указаны в файле SOURCES.md.</p><p>Shan Burson — бизон, вапити, лисица, журавль, казарка. Dan Bergum — фырканье гризли. David Restivo — ворон. Neal Herbert — лягушки. Jennifer Jerrett, NPS и MSU Acoustic Atlas — рык гризли, волки, койот, гагара.</p></details>')
 }

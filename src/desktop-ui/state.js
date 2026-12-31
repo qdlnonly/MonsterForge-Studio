@@ -46,7 +46,7 @@ function atPath(path,t){
  let a=path[i-1],b=path[i],x=clamp((t-a[0])/(b[0]-a[0]),0,1);
  return [a[1]+(b[1]-a[1])*x,a[2]+(b[2]-a[2])*x]
 }
-function fresh(p=0,action="growl"){let base={...standard(p),mix:0};return {...base,action,live:true,drawn:false,cycleShape:"gesture",cycleEdits:{},path:templatePath(action),duration:defaultTime[action],offset:0,level:100,mute:false,fi:0,fo:0,bi:1,bo:1,origin:base,basis:base,batch:0}}
+function fresh(p=0,action="growl"){let base={...standard(p),mix:0};return {...base,action,live:true,steady:true,drawn:false,cycleShape:"gesture",cycleEdits:{},path:templatePath(action),duration:defaultTime[action],offset:0,level:100,mute:false,fi:0,fo:0,bi:1,bo:1,origin:base,basis:base,batch:0}}
 // The editor works on one sound. Inactive sounds are immutable snapshots,
 // shared by history entries. Imported PCM is stored once in the project.
 const soundLimit=64, soundPrints=new WeakMap();
@@ -146,13 +146,15 @@ function sourcePCM(layer,wrap,plan){
    let t=i/(synth.length-1);
    while(p<l.path.length-1&&l.path[p][0]<t)p++;
    let u=l.path[p-1],v=l.path[p],w=(t-u[0])/(v[0]-u[0]),pressure=u[1]+(v[1]-u[1])*w,jaw=u[2]+(v[2]-u[2])*w;
-   synth[i]=synth[i]*a+field[i]*b*Math.min(1,1.35*pressure)*(.72+.38*jaw)
+   // Keep the recording's own dynamics. Zero pressure still means silence.
+   if(l.steady)synth[i]=synth[i]*a+field[i]*b*clamp((pressure-.01)*23,0,1);
+   else synth[i]=synth[i]*a+field[i]*b*Math.min(1,1.35*pressure)*(.72+.38*jaw)
  }
  return synth
 }
 function render(l,plan=loopPlan()){
  const wrap=spansCycle(l,plan);
- let key=JSON.stringify([tone(l),l.duration,l.action,l.live,l.live&&sourceGesture(l,plan),wrap&&plan.ms]);
+ let key=JSON.stringify([tone(l),l.duration,l.action,l.live,!!l.steady,l.live&&sourceGesture(l,plan),wrap&&plan.ms]);
  if(!dspCache.has(key)){
   let wave=sourcePCM(l,wrap,plan);
   wave=wrap?amplitudeContour(loopColor(wave,l,plan.ms),closeContour(l.amp,plan.ratio)):amplitudeContour(colorVoice(wave,l,false),l.amp);

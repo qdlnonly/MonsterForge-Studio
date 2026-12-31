@@ -6,7 +6,7 @@ function sound(name,seam,...layers) {
 }
 function layer(id,action,duration,gesture,options) {
   const l = Object.assign(fresh(id,action),{
-    duration,live:true,drawn:true,path:structuredClone(gesture),cycleShape:"gesture",
+    duration,live:true,steady:false,drawn:true,path:structuredClone(gesture),cycleShape:"gesture",
   },options);
   l.basis = structuredClone(tone(l));
   return l;
