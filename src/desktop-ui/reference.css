@@ -1,0 +1,97 @@
+#soundBar #openReference{border:1px solid var(--rule);color:var(--green)}
+@media(max-width:1410px){
+ #soundBar #cloneSound{width:30px;padding:0}
+ #cloneSound span{display:none}
+}
+@media(max-width:1180px){
+ #soundBar #demoSound{display:none}
+ #soundBar #openReference{padding-inline:7px}
+}
+@media(max-width:1100px){
+ #soundBar :is(#copyElement,#addSound,#openReference,#openSeries,#exportSounds) svg{display:none}
+ #soundBar .sep{margin-inline:3px}
+}
+dialog.referenceDialog{
+ --refA:#9aefcc;--refB:#ffc499;--refSoft:#aec4c1;--refLine:#3b5050;
+ --refSurface:#152225;--refPaper:#1b2b2e;--refInk:#eef8f3;--refHover:#2a4141;--refTint:#213d36;
+ color-scheme:dark;color:var(--refInk);background:var(--refPaper);border:1px solid var(--refLine);
+ max-width:min(840px,96vw);max-height:95vh;font-size:14px;line-height:1.42;scrollbar-color:var(--refLine) transparent
+}
+[data-theme=light] dialog.referenceDialog{
+ color-scheme:light;--refA:#10664f;--refB:#a14216;--refSoft:#49615d;--refLine:#c2d4cc;
+ --refSurface:#f0f7f4;--refPaper:#fcfefb;--refInk:#182e28;--refHover:#daeae1;--refTint:#d9f3e7
+}
+dialog.referenceDialog:has(#refLoaded[hidden]){max-width:min(560px,96vw)}
+.referenceDialog #dialog{padding:18px 22px}
+.referenceDialog #dialog .modalhead{margin:0 0 10px}
+.referenceDialog #dialog .modalhead h2{color:inherit;font-size:21px}
+.referenceDialog small,.referenceDialog label{color:var(--refSoft);font-size:13px}
+.referenceDialog button{color:var(--refInk);min-height:34px;font-size:13px}
+.referenceDialog button:hover:not(:disabled){background:var(--refHover);color:var(--refInk)}
+#refPanel button.primary{background:var(--refA);color:var(--refSurface);border-color:transparent;font-weight:650}
+#refPanel button.primary:hover:not(:disabled){background:color-mix(in srgb,var(--refA) 85%,var(--refPaper))}
+#refWelcome{display:grid;gap:14px;line-height:1.55;padding-block:4px}
+#refChoose{flex-direction:column;white-space:normal;padding:30px 12px;border:1px dashed var(--refA);border-radius:12px;background:var(--refSurface)}
+#refChoose b{font-size:16px}
+#refChoose svg,#refFilename{color:var(--refA)}
+.refFileRow{gap:9px}
+#refFilename,#refHints b{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#refLength{white-space:nowrap}
+#refWave{position:relative;cursor:crosshair;touch-action:none;overflow:hidden;background:var(--refSurface);border:1px solid var(--refLine);border-radius:8px;margin:6px 0}
+#refCanvas{display:block;width:100%;height:clamp(55px,9vh,96px)}
+#refSelection{position:absolute;inset-block:0;border-inline:2px solid var(--refA);box-shadow:0 0 0 100vw color-mix(in srgb,var(--refSurface) 80%,transparent);background:color-mix(in srgb,var(--refA) 7%,transparent)}
+#refSelection:before,#refSelection:after{content:"";position:absolute;top:calc(50% - 11px);background:var(--refA);width:5px;height:22px;border-radius:4px;cursor:ew-resize}
+#refSelection:before{left:0}
+#refSelection:after{right:0}
+.refRange,.refRange label,.refAction,.refAction label,.refControls{display:flex;align-items:center;gap:8px}
+.refRange label,.refAction label{white-space:nowrap}
+.refRange small{font-size:12px;text-align:right}
+#refPanel input[type=number],#refFamily,#refPreset,#refTake{background:var(--refSurface);color:var(--refInk);border:1px solid var(--refLine);border-radius:7px;min-width:0}
+#refPanel input[type=number]{width:75px;height:28px;padding:0 5px;font-variant-numeric:tabular-nums}
+#refFamily,#refPreset{height:37px;width:154px;font-size:14px;padding:0 7px;cursor:pointer}
+#refPreset{width:178px}
+#refReset{font-size:12px;color:var(--refSoft);padding:0 6px;min-height:28px;gap:6px}
+.refControls{margin-block:14px 10px}
+#refTake{font-size:13px;font-weight:550;min-height:34px;padding-inline:8px;cursor:pointer}
+#refBest{padding-inline:9px}
+#refBest:disabled{opacity:.8;border-color:transparent;color:var(--refSoft)}
+.refControls button,#refPanel #refAdd,#refPanel #refFit{border:1px solid var(--refLine);padding:0 13px}
+#refPanel .refA{color:var(--refA)}
+#refPanel .refB{color:var(--refB)}
+#refPanel .refControls .on{background:var(--refHover);border-color:currentColor}
+#refPanel .refControls .on svg{background:currentColor;border-radius:2px}
+#refReadings{display:grid;grid-template-columns:37% minmax(0,1fr);gap:20px;padding:12px 15px;background:var(--refSurface);border:1px solid var(--refLine);border-radius:9px}
+#refMetrics{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#refMetrics th,#refMetrics td{text-align:right;white-space:nowrap;padding:3px 2px}
+#refMetrics th:first-child,#refMetrics td:first-child{text-align:left}
+#refMetrics td:first-child,#refBands{color:var(--refSoft)}
+#refMetrics th,#refMetrics tr+tr td{border-block-end:1px solid color-mix(in srgb,var(--refLine) 63%,transparent)}
+#refMetrics tr:last-child td{border:0}
+.refFeedback{border-left:1px solid var(--refLine);padding-left:19px;min-width:0}
+.refHeading{font-size:13px}
+#refBands{display:flex;align-items:flex-end;text-align:center;gap:4px;font-size:12px;padding:6px 0}
+#refBands>div{flex:1}
+#refBands>div>div{height:clamp(44px,7vh,65px);display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--refLine);margin-bottom:3px}
+#refBands i{width:32%;max-width:15px;min-height:1px;background:var(--refA);border-radius:3px 3px 0 0}
+#refBands i+i{background:var(--refB)}
+#refHints{font-size:13px;color:var(--refSoft)}
+#refHints b{color:var(--refInk);margin-bottom:3px}
+#refHints div+div{margin-top:3px}
+#refNote:not(:empty),#refError{color:var(--refB);margin-top:9px;font-size:13px}
+.refAction{margin-top:14px}
+#refStatus{display:block;margin-top:8px}
+@media(max-height:760px){
+ .referenceDialog #dialog{padding:12px 18px}
+ .referenceDialog #dialog .modalhead{margin-bottom:4px}
+ .refControls,.refAction{margin:9px 0}
+ #refReadings{padding-block:8px}
+ #refMetrics td,#refMetrics th{padding-block:2px}
+ #refCanvas{height:54px}
+ #refStatus{margin-top:5px}
+}
+@media(max-width:790px){
+ .refControls,.refRange,.refAction{flex-wrap:wrap}
+ #refReadings{grid-template-columns:minmax(0,1fr)}
+ .refFeedback{border-left:0;padding-left:0}
+ #refSpan{display:none}
+}

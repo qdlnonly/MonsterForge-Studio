@@ -12,7 +12,7 @@ for(const name of fs.readdirSync(path.join(root,"wildlife")).sort().filter(f=>f.
  if(at<0||raw.readUInt32LE(24)!==24000||raw.readUInt16LE(34)!==16||raw.readUInt16LE(22)!==1)throw Error(name);
  lib[name.slice(0,-4)]=raw.subarray(at+8,at+8+raw.readUInt32LE(at+4)).toString("base64")
 }
-const native=["dsp","live","color","seam","master","wave","sources/core",
+const native=["dsp","live","color","seam","master","wave","reference","reference-fit","sources/core",
  ...fs.readdirSync(path.join(dsp,"sources")).filter(f=>f.endsWith(".js")&&f!=="core.js").sort().map(f=>"sources/"+f.slice(0,-3))];
 const editor=["icons","state","source-model","cycle-model","editor","lab","series-model","files","sounds","wav-export","creature","character","scenes"];
 const files=[

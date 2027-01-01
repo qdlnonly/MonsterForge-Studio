@@ -11,11 +11,11 @@ function agentSetup(){
   '<div class="agentIntro">Агент сможет подобрать звук, прослушать его в совместимом клиенте, сравнить параметры и сохранить проект. Всё работает локально. Клиент запускает отдельный процесс без окна.</div>'+
   '<div class="agentPath"><div><b>Рабочая папка агента</b><div id="agentFolder" dir="ltr"></div></div>'+
   '<button class="box" id="agentChoose">'+I('folder',16)+'Выбрать</button></div>'+
-  '<small>Агент увидит файлы .forge в этой папке и на один уровень ниже. Экспорт создаст новую подпапку. Выбери отдельную папку для звуков.</small>'+
+  '<small>Агенту доступны проекты .forge и записи WAV в этой папке и на один уровень ниже. По запросу агент может получить до 6 с исходной записи. Выбери отдельную папку для звуков.</small>'+
   '<div class="row agentModes">'+Object.entries(modes).map(([k,[name]])=>'<button data-client="'+k+'">'+name+'</button>').join('')+'</div>'+
   '<div id="agentHow"></div><textarea id="agentConfig" aria-label="Настройки для клиента" readonly spellcheck="false" dir="ltr"></textarea>'+
   '<div class="row agentBottom"><small id="agentNote" role="status"></small><span class="spacer"></span><button class="primary" id="agentCopy">'+I('copy',16)+'Скопировать</button></div>'+
-  '<div class="agentExample"><b>Попробуй попросить агента</b><div>«В MonsterForge посмотри справку, собери три варианта шагов по снегу, сравни их громкость и сохрани отдельные WAV».</div></div>',
+  '<div class="agentExample"><b>Попробуй попросить агента</b><div>«В MonsterForge проанализируй шаг.wav, синтезируй шаг без подмешивания записи, сравни с оригиналом и сохрани проект и WAV».</div></div>',
   'agentDialog');
  const field=$('#agentConfig'),note=$('#agentNote'),button=$('#agentCopy'),folder=$('#agentFolder'),choose=$('#agentChoose');
  let kind='codex',data=null;

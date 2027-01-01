@@ -4,7 +4,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
 const generated="../desktop-preview/agent/";
-const {run}=require(generated+"runtime.cjs");
+const {run,tools}=require(generated+"runtime.cjs");
 const engine=require(generated+"engine.cjs");
 const {pages}=require(generated+"guidance.cjs");
 const {createSession}=require(generated+"mcp.cjs");
@@ -108,6 +108,74 @@ async function core(){
  assert(long.files.at(-1).file.endsWith("_64.wav"));
  console.log("PASS 30 distinct WAVs matching editor, 64 maximum, imported audio, Unicode, multi-sound edits, loop flags and 48/24");
 }
+async function references(){
+ const file="Проба.WAV";
+ const original=read("step_stone/step_stone_01.wav");
+ fs.writeFileSync(path.join(work,file),original,{flag:"wx"});
+ const listed=(await call("projects",{kind:"wav",limit:100})).result;
+ assert(listed.total>=34);
+ const tail=listed.next===null?[]:(await call("projects",{kind:"wav",offset:listed.next,limit:100})).result.files;
+ assert([...listed.files,...tail].includes(file));
+ assert((await call("projects")).result.projects.every(p=>p.endsWith(".forge")));
+ const families=tools.find(t=>t.name==="mf_match").inputSchema.properties.family.enum;
+ assert.deepEqual(new Set(families),new Set(["auto","creature",...engine.families.map(f=>f.id)]));
+ const files=fs.readdirSync(work);
+ const {result:analysis,audio:empty}=await call("reference",{file});
+ assert.equal(empty.length,0);
+ assert(!analysis.candidate&&!analysis.comparison&&!analysis.audioOrder);
+ assert(analysis.reference.activeMs>0&&analysis.reference.bands.length===8);
+ const args={file,family:"movement",preset:"move-stone",seed:72901,budget:4};
+ const progress=[];
+ const {result:fit,audio}=await run("mf_match",{...args,audio:true},{workspace:work,progress:n=>progress.push(n)});
+ assert.equal(audio.length,1);
+ assert.deepEqual(fit.audioOrder,["candidate"]);
+ assert(progress.length>0&&progress.at(-1)<=args.budget);
+ assert(fit.comparison.distance>=0&&fit.comparison.distance<=fit.firstDistance+.001);
+ assert.equal(fit.family,args.family);assert.equal(fit.seed,args.seed);
+ assert(fit.trials>0&&fit.trials<=args.budget);
+ assert.deepEqual(analysis.reference,fit.reference);
+ assert(!fit.recipe.project&&!fit.sound);
+ const {result:repeat,audio:muted}=await call("match",args);
+ assert.deepEqual(repeat.recipe,fit.recipe);
+ assert.equal(muted.length,0);assert(!repeat.audioOrder);
+ const recipe=JSON.parse(JSON.stringify(fit.recipe));
+ const {result:check,audio:pair}=await call("reference",{file,recipe,audio:true});
+ assert.deepEqual(check.candidate,fit.candidate);assert.deepEqual(check.comparison,fit.comparison);
+ assert.deepEqual(check.audioOrder,["reference","candidate"]);
+ assert.equal(pair.length,2);
+ assert.equal(audio[0].data,pair[1].data);
+ assert(original.equals(Buffer.from(pair[0].data,"base64")));
+ const {result:clip}=await call("reference",{file,fromSeconds:.01,seconds:.07});
+ assert.equal(clip.span.fromSeconds,.01);assert.equal(clip.span.seconds,.07);
+ assert.equal(clip.reference.durationMs,70);
+ const nested=(await call("reference",{file:"Кнопки/Нажатие.wav"})).result;
+ assert(nested.reference.rmsDb<0);
+ let stop=false;
+ await assert.rejects(run("mf_match",args,{workspace:work,progress:()=>{stop=true},cancelled:()=>stop}));
+ assert(stop);
+ const {result:preview,audio:previewClip}=await call("preview",{recipe,audio:true});
+ assert.equal(preview.layers[0].preset,args.preset);
+ assert(preview.layers.every(l=>l.mix===0&&!l.recording));
+ assert.equal(previewClip[0].data,audio[0].data);
+ assert.deepEqual(fs.readdirSync(work),files);
+ assert(read(file).equals(original));
+ const {result:exported}=await call("export",{recipe,title:"По референсу"});
+ assert.deepEqual(json(exported.project).recordings,{});
+ assert(read(exported.files[0].file).equals(Buffer.from(audio[0].data,"base64")));
+ assert(!read(exported.project).includes(Buffer.from(file)));
+ fs.writeFileSync(path.join(work,"broken.wav"),"RIFF",{flag:"wx"});
+ fs.writeFileSync(path.join(work,"silent.wav"),engine.encode(new Float32Array(2400)),{flag:"wx"});
+ fs.writeFileSync(path.join(work,"long.wav"),engine.encode(new Float32Array(31*24000)),{flag:"wx"});
+ for(const path of ["../read.wav","x/../y.wav","//folder/step.wav","C:\\other.wav","file.forge","AUX.WAV","file.wav:stream","broken.wav","silent.wav"]){
+  await assert.rejects(call("reference",{file:path}))
+ }
+ await assert.rejects(call("match",{file:"long.wav"}),/30 s/);
+ for(const params of [{fromSeconds:60},{seconds:31},{seconds:-1},{budget:1},{budget:41},{family:"movement",preset:"voice-0"},{preset:"unknown"},{seed:0},{recipe}]){
+  await assert.rejects(call("match",{file,...params}))
+ }
+ assert(read(file).equals(original));
+ console.log("PASS WAV workspace guard, selected intervals, deterministic matching, cancellation, procedural-only export, candidate and A/B parity")
+}
 async function invalid(){
  const snapshot=fs.readdirSync(work);
  for(const file of ["../read.forge","bad\\..\\x.forge","//folder/test.forge","C:\\other.forge","test.txt","aux.forge","file.forge:stream"]){
@@ -145,6 +213,9 @@ async function protocol(){
  rpc(10,"tools/call",{name:"mf_series",arguments:pages.examples.series});
  rpc(undefined,"notifications/cancelled",{requestId:10});
  rpc(11,"other");session.receive("{invalid");
+ rpc(12,"tools/call",{name:"mf_reference",arguments:{file:"Проба.WAV"}});
+ rpc(13,"tools/call",{name:"mf_match",arguments:{file:"Проба.WAV",budget:4},_meta:{progressToken:42}});
+ rpc(14,"prompts/get",{name:"match_sound",arguments:{file:"Проба.WAV"}});
  await session.finish();
  const get=id=>out.find(r=>r.id===id);
  assert(get(1).result.supportedVersions.includes("2026-07-28"));assert.equal(get(2).result.resultType,"complete");
@@ -155,6 +226,10 @@ async function protocol(){
  assert.equal(get(8).result.content[1].type,"audio");assert(get(8).result.structuredContent.playable);
  assert.equal(get(9).result.isError,true);assert(!get(10));assert.equal(get(11).error.code,-32601);
  assert.equal(get(null).error.code,-32700);
+ assert.equal(get(12).result.content.length,1);assert(get(12).result.structuredContent.reference);
+ assert(get(13).result.structuredContent.recipe);
+ assert(out.some(v=>v.method==="notifications/progress"&&v.params.progressToken===42));
+ assert(get(14).result.messages[0].content.text.includes("mf_match"));
  console.log("PASS legacy and 2026 MCP, resources, prompts, audio, cancellation and errors")
 }
-(async()=>{await core();await invalid();await protocol()})().catch(err=>{console.error(err);process.exitCode=1});
+(async()=>{await core();await references();await invalid();await protocol()})().catch(err=>{console.error(err);process.exitCode=1});

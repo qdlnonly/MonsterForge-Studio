@@ -51,7 +51,7 @@ async function main(argv){
  if(command==="--help"||command==="-h"){
   write({name:"MonsterForge Studio",version,
    usage:"MonsterForge-Agent.cmd <command> [--workspace folder] [--request request.json | --stdin]",
-   commands:["help","catalog","describe","projects","inspect","preview","compare","export","series","tools","config","mcp","version"],
+   commands:["help","catalog","describe","projects","inspect","preview","compare","reference","match","export","series","tools","config","mcp","version"],
    setup:"config --format codex or config --format claude",workspace:ws.root,
    inputs:"JSON matching the corresponding mf_ tool. Run tools to list the schemas. Use help to start."});return
  }

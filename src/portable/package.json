@@ -2,7 +2,7 @@
   "name": "monsterforge-studio",
   "productName": "MonsterForge Studio",
   "description": "Редактор звуковых эффектов и голосов существ",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "main": "entry.cjs"

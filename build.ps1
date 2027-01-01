@@ -15,6 +15,10 @@ try {
             node "src/desktop-dsp/$script"
             if ($LASTEXITCODE -ne 0) {throw "DSP test failed: $script"}
         }
+        node src/desktop-dsp/reference-test.cjs
+        if ($LASTEXITCODE -ne 0) {throw 'Reference measurements failed'}
+        node src/agent/fit-test.cjs
+        if ($LASTEXITCODE -ne 0) {throw 'Reference fit failed'}
         node src/desktop-ui/steady-test.cjs
         if ($LASTEXITCODE -ne 0) {throw 'Layer level test failed'}
         node src/desktop-ui/source-test.cjs

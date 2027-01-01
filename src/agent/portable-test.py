@@ -33,6 +33,10 @@ def verify_agent(tree: Path, qa: Path, env: dict):
     assert layered['count'] == 1
     buttons = execute('export', '--request', example('buttons'))
     assert buttons['count'] == 2
+    wav = buttons['files'][0]['file']
+    assert wav in execute('projects', '--stdin', stdin=b'{"kind":"wav"}')['files']
+    measured = execute('reference', '--stdin', stdin=json.dumps(dict(file=wav)).encode())
+    assert measured['reference']['activeMs'] > 0 and 'audio' not in measured
 
     def exchange(requests):
         payload = ''.join(json.dumps(msg, ensure_ascii=False)+'\n' for msg in requests)
@@ -62,12 +66,15 @@ def verify_agent(tree: Path, qa: Path, env: dict):
         call(5, 'series', json.loads(example('steps').read_bytes())),
         call(6, 'export', dict(recipe={'scene': 'night-brook'}, rate=48000, bits=24)),
         call(7, 'preview', dict(recipe={'project': '../outside.forge'})),
-        rpc(8, 'ping', {})
+        rpc(8, 'ping', {}),
+        call(9, 'match', dict(file=wav, family='interface', seed=2243, budget=4, audio=True)),
+        call(10, 'reference', dict(file=wav, recipe=dict(preset='ui-click'), audio=True)),
+        call(11, 'reference', dict(file='../outside.wav'))
     ])
-    assert [r['id'] for r in legacy] == list(range(1, 9))
+    assert [r['id'] for r in legacy] == list(range(1, 12))
     data = [r['result'] for r in legacy]
     assert data[0]['serverInfo']['name'] == 'monsterforge-studio'
-    assert len(data[1]['tools']) == 9
+    assert len(data[1]['tools']) == 11
     assert len(data[2]['structuredContent']['selected']['layers']) == 2
     assert base64.b64decode(data[3]['content'][1]['data'])[:4] == b'RIFF'
     batch = data[4]['structuredContent']
@@ -75,19 +82,27 @@ def verify_agent(tree: Path, qa: Path, env: dict):
     loop = data[5]['structuredContent']
     assert loop['files'][0]['loop']
     assert data[6]['isError']
+    match = data[8]['structuredContent']
+    assert match['reference'] == measured['reference']
+    assert match['family'] == 'interface' and match['audioOrder'] == ['candidate']
+    assert data[9]['structuredContent']['audioOrder'] == ['reference', 'candidate']
+    assert data[10]['isError']
+    fitted = execute('export', '--stdin', stdin=json.dumps(dict(recipe=match['recipe'])).encode())
+    assert not json.loads((folder/fitted['project']).read_bytes())['recordings']
+    assert (folder/fitted['files'][0]['file']).read_bytes() == base64.b64decode(data[8]['content'][1]['data'])
     modern = {'_meta': {'io.modelcontextprotocol/protocolVersion': '2026-07-28',
                         'io.modelcontextprotocol/clientCapabilities': {}}}
     messages = exchange([rpc(1, 'server/discover', modern), rpc(2, 'tools/list', modern),
                          rpc(3, 'resources/list', modern), rpc(4, 'prompts/list', modern)])
     assert all(r['result']['resultType'] == 'complete' for r in messages)
     assert all(r['result']['ttlMs'] >= 0 and r['result']['cacheScope'] == 'private' for r in messages)
-    assert len(messages[2]['result']['resources']) == 5
-    assert len(messages[3]['result']['prompts']) == 2
+    assert len(messages[2]['result']['resources']) == 6
+    assert len(messages[3]['result']['prompts']) == 3
     # The offline editor will re-render every file and compare the bytes.
     fixtures = []
-    for item in (layered, buttons, batch, loop):
+    for item in (layered, buttons, batch, loop, fitted):
         fixtures.append(dict(project=str(folder/item['project']),
                              waves=[str(folder/one['file']) for one in item['files']],
                              rate=item['rate'], bits=item['bits']))
     (qa/'agent-check.json').write_text(json.dumps(fixtures), encoding='utf-8')
-    print('PASS portable CLI with restricted PATH, both MCP protocol generations over stdio, 34 WAV and 4 projects', flush=True)
+    print('PASS portable CLI with restricted PATH, both MCP protocol generations over stdio, WAV matching, 35 WAV and 5 projects', flush=True)

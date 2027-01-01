@@ -11,7 +11,8 @@ const ns="io.modelcontextprotocol/";
 const resources=Object.keys(pages).map(page=>({uri:"monsterforge://guide/"+page,name:"MonsterForge · "+page,mimeType:"application/json",description:"Offline sound design guide: "+page}));
 const prompts=[
  {name:"design_sound",description:"Design, measure, audition and refine a game effect.",arguments:[{name:"brief",description:"Sound, animation timing, loop and target mood.",required:true}]},
- {name:"review_sound",description:"Check an existing .forge without editing the original.",arguments:[{name:"project",description:"Workspace-relative .forge path.",required:true}]}
+ {name:"review_sound",description:"Check an existing .forge without editing the original.",arguments:[{name:"project",description:"Workspace-relative .forge path.",required:true}]},
+ {name:"match_sound",description:"Measure a reference WAV and iterate on a procedural recipe.",arguments:[{name:"file",description:"Workspace-relative WAV path.",required:true}]}
 ];
 const record=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const validId=x=>typeof x==="string"||Number.isSafeInteger(x);
@@ -55,7 +56,11 @@ function createSession(ws,send){
     if(!p)return error(id,-32602,"Unknown prompt.");
     const value=params.arguments?.[p.arguments[0].name];
     if(typeof value!=="string"||!value.trim()||value.length>4000)return error(id,-32602,"Missing or invalid prompt argument.");
-    const purpose=p.name==="design_sound"?"Design this game effect. Preview and discuss the result before writing files. Brief: ":"Inspect this project. Report timing, layers, level and seam risks using mf_inspect and mf_preview. Do not write files. Project path: ";
+    const purpose={
+     design_sound:"Design this game effect. Preview and discuss the result before writing files. Brief: ",
+     review_sound:"Inspect this project. Report timing, layers, level and seam risks using mf_inspect and mf_preview. Do not write files. Project path: ",
+     match_sound:"Use mf_help topic reference. Measure this WAV with mf_reference. Use mf_match, then check and refine the recipe against the same selection. Keep mix at zero and return the editable recipe. Report limits. Avoid sending original audio and do not write files. WAV path: "
+    }[p.name];
     return done({description:p.description,messages:[{role:"user",content:textBlock(instructions+"\n"+purpose+value)}]})
    }
    case "tools/call":{
@@ -69,7 +74,7 @@ function createSession(ws,send){
      return done({content:[textBlock(JSON.stringify(result)),...audio],
       structuredContent:modern||protocol>="2025-06-18"?result:undefined,isError:false})
     }catch(err){
-     const issue={error:String(err.message||err).slice(0,700),help:"Use mf_help or mf_describe to check keys and ranges."};
+     const issue={error:String(err.message||err).slice(0,700),help:["mf_reference","mf_match"].includes(params.name)?"Use mf_help with topic=reference and mf_projects with kind=wav.":"Use mf_help or mf_describe to check keys and ranges."};
      return done({content:[textBlock(JSON.stringify(issue))],isError:true})
     }
    }

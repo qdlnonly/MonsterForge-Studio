@@ -52,20 +52,35 @@ const preview={
  fromSeconds:number(0,20,"Start offset for audition only."),seconds:number(.05,6,"Audition length up to 6 s. Measurements always cover the full sound."),
  acrossLoop:bool("Audition through the loop point. Requires a looping recipe and no fromSeconds.")
 };
+const reference={
+ file:text("Local WAV from mf_projects with kind=wav. Workspace-relative filename or folder/file.wav. Mono or stereo, 32 MiB and 60 s maximum.",230),
+ fromSeconds:number(0,60,"Start of the reference selection in seconds. Defaults to 0."),
+ seconds:number(.001,30,"Length of selection, trimmed to available audio. Omit for all remaining audio up to 30 s. Select one event, ideally 6 s or less for matching.")
+};
 const tools=[];
 function tool(name,title,description,inputSchema,write=false){
  tools.push({name,title,description,inputSchema,annotations:{title,readOnlyHint:!write,destructiveHint:false,idempotentHint:!write,openWorldHint:false}})
 }
-tool("mf_help","Как работать со звуком","Start here. Offline workflow, units, sound design guidance, recipes, output metrics, file rules and examples.",obj({topic:choice("overview recipe analysis series examples","Defaults to overview.")}));
+tool("mf_help","Как работать со звуком","Start here. Offline workflow, units, sound design guidance, recipes, output metrics, reference matching, file rules and examples.",obj({topic:choice("overview recipe analysis reference series examples","Defaults to overview.")}));
 tool("mf_catalog","Каталог звуков","Search Russian names or English IDs and keywords. Families, 264 presets, 30 layered scenes, recordings, effects and emotions.",obj({
  kind:choice("families presets scenes effects recordings emotions","Default presets."),family:text("Family id, e.g. movement, material or creature."),query:text("Search words in Russian or English."),
  offset:number(0,10000,"Zero-based offset.",true),limit:number(1,64,"Page size, default 24.",true)
 }));
 tool("mf_describe","Параметры источника","Describe one preset or scene. Returns valid controls, units, X/Y meanings, ranges, editable layers and starter JSON.",obj({preset:id,scene:id}));
-tool("mf_projects","Локальные проекты","List .forge files at the workspace root and one folder below. Does not search the rest of the computer.",obj({offset:number(0,100000,"Offset.",true),limit:number(1,100,"Page size.",true)}));
+tool("mf_projects","Локальные проекты и WAV","List .forge files or WAV references at the workspace root and one folder below. Does not search the rest of the computer.",obj({kind:choice("projects wav","Default projects returns projects[]. Set wav for files[] usable by mf_reference and mf_match."),offset:number(0,100000,"Offset.",true),limit:number(1,100,"Page size.",true)}));
 tool("mf_inspect","Устройство проекта","Read a .forge project summary and editable settings of the selected sound. Use recipe.project and edit to preserve its recordings.",obj({project,sound:recipe.properties.sound},["project"]));
 tool("mf_preview","Прослушивание и измерения","Render locally without writing files. Returns measured levels, spectrum, timing, loop check and optionally an audio clip. Do not claim to have heard a metrics-only response.",obj(preview,["recipe"]));
 tool("mf_compare","Сравнение двух звуков","Compare the same render path for A and B. Returns levels, timbre and duration changes (B minus A). Optional paired WAV clips.",obj({a:recipe,b:recipe,audio:preview.audio,seconds:preview.seconds},["a","b"]));
+tool("mf_reference","Анализ WAV и сравнение с синтезом","Measure a local reference WAV. Add a recipe to compare its rendering with the selection, returning candidate minus reference deltas and editing hints. No files written.",obj({
+ ...reference,recipe,audio:bool("Default false. True sends up to 6 s of the original selection to the client, followed by candidate audio if a recipe was given. Use only if permitted.")
+},["file"]));
+tool("mf_match","Синтез по референсу","Use measured WAV features to fit an editable synthesis recipe without sampling the recording. Verify and refine it via mf_reference, then use mf_preview or mf_export. No files written. The distance is a heuristic, not a listening score.",obj({
+ ...reference,family:choice("auto creature material machine element magic scifi impact movement interface ambience","Primary source family. Default auto. Choose a known family to narrow the search."),
+ preset:text("Optional exact preset id for the primary layer. Must belong to family if specified. See mf_catalog."),
+ seed:number(1,1000000,"Deterministic search seed. Repeat it to compare adjustments.",true),
+ budget:number(4,40,"Maximum trial renders, default 12. Larger values take longer.",true),
+ audio:bool("Attach up to 6 s of the synthesized candidate only. Default false.")
+},["file"]));
 tool("mf_export","Экспорт проекта и WAV","Write an editable .forge, WAVs and manifest.json in a NEW subfolder. Supply recipe or sounds. allSounds keeps all sounds in a loaded project.",obj({...output,recipe,sounds:array(recipe,1,64,"New sounds with unique names. Use recipe.project for existing projects."),allSounds:bool("Preserve and export the entire existing project, applying edits only to its selected sound.")}),true);
 tool("mf_series","Серия вариантов","Export deterministic variations to a new folder. One editable .forge, numbered WAVs and a manifest. Audition a row with mf_preview.variation first.",obj({...output,recipe,...variation,prefix:text("File stem before _01. Defaults to a useful preset name.",61),count:number(1,64,"Variants, default 30 for steps and 8 otherwise.",true)},["recipe","seed"]),true);
 function validate(data,schema,at="arguments"){

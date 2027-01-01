@@ -73,6 +73,7 @@ const AgentEngine=(()=>{
  }
  return {
   clear,load,pack,render,controls,metadata,applyMotion,
+  reference:ForgeReference,fit:ForgeFit.fit,
   id:sourceId,title:layerTitle,field:layerField,set:setLayerField,tone,sourceLayer,sceneSound,
   sceneList:studioScenes,series:ForgeSeries,emotions:Character.emotions,emote:Character.emote,
   fields:Object.fromEntries(fieldIds.map((id,i)=>[id,fieldNames[i]])),
