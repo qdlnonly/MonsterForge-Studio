@@ -1,0 +1,122 @@
+/* Sources share the same instrument, mixer and responsive workspace. */
+#engineBar{flex-shrink:0;gap:6px;min-width:0;margin-block:-2px}
+#engines{display:flex;align-items:center;gap:3px;min-width:0}
+#engineBar button{font-size:13px;font-weight:550;min-height:32px;gap:6px;padding:0 10px;color:var(--softink);border-radius:8px;white-space:nowrap;flex-shrink:0}
+#engineBar button:hover:not(:disabled){background:#618b7b1a;color:var(--ink)}
+#engineBar [aria-pressed=true],#engineBar #catalog{background:#e2f1e9;color:#125a4a;border-color:#94c8b3}
+#engineBar #catalog b{font-size:11px}
+[data-theme=dark] #engineBar [aria-pressed=true],[data-theme=dark] #engineBar #catalog{color:var(--mint);background:var(--highlight);border-color:#446c60}
+[data-theme=dark] #engineBar button:hover:not(:disabled){color:#e9fff8;background:#2c4140}
+#engineBar #scenes{color:var(--ink);border:1px solid var(--rule)}
+.sourceIcon{flex-shrink:0;display:grid;place-items:center;width:42px;aspect-ratio:1;border-radius:10px;color:var(--accent);background:linear-gradient(138deg,color-mix(in srgb,var(--accent) 23%,#172126),#142225);border:1px solid color-mix(in srgb,var(--accent) 27%,#1d292f)}
+.sourceIcon svg{filter:drop-shadow(0 1px 3px #0005)}
+#quick .sourceIcon{width:clamp(34px,min(3.9vw,5.7vh),56px)}
+#hero .sourceIcon{width:clamp(42px,5.4vh,58px)}
+#hero h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#right.hasSource #hero h1{font-size:clamp(16px,1.31vw,21px)}
+#right.hasSource #hero .eyebrow{letter-spacing:.55px}
+#right.hasSource #openLab{padding-inline:10px}
+#right.hasSource #simple:has(select) .knob{padding:0}
+#right.hasSource #simple:has(select) .sourceOptions{flex:none}
+@media(max-height:965px){
+ #right #simple:has(select) .ends{display:none}
+ #right #simple:not(:has(select)) .knob{padding-block:0}
+}
+@media(max-height:885px){
+ #right #simple .ends{display:none}
+}
+@media(max-height:785px){
+ #right.hasSource #simple:has(select) .sourceOptions label{font-size:0}
+ #right.hasSource #simple:has(select) .sourceOptions select{margin-top:0;font-size:12px}
+ #right.hasSource #simple:has(select) input[type=range]{height:16px}
+ #right.hasSource #simple:has(select) .numeric{padding-block:0}
+}
+#right.hasSource #simple:has(select) input[type=range]{margin-block:0}
+.sourceOptions{display:flex;gap:8px;padding:6px 0}
+.sourceOptions label{flex:1;min-width:0;font-size:12px;color:var(--softink);font-weight:550}
+.sourceOptions select{display:block;min-height:0;width:100%;margin-top:4px;padding:4px 8px;height:32px;color:var(--ink);background:var(--paper);font:inherit;font-size:13px;border:1px solid var(--rule);border-radius:7px;cursor:pointer}
+#actions.sourceActions{min-width:0}
+#actions.sourceActions button{padding-inline:3px;gap:4px}
+#detail #wideSteady{margin-right:7px}
+.sourceLab #labBody{max-height:min(48vh,490px);overflow-y:auto;overflow-x:hidden;padding-inline:4px;scrollbar-color:#45655f transparent}
+.sourceLab .sourceOptions{padding:0 0 15px}
+.sourceLab .sourceOptions label{color:#bbcdc9}
+.sourceLab .sourceOptions select{background:#1b292e;color:#effaf6;border-color:#46615a}
+.sourceLab .mutation .sourceIcon{width:36px}
+dialog.catalogDialog{color:#edf6f3;width:min(910px,94vw);max-width:94vw;background:#192326;border:1px solid #435355}
+.catalogTools{gap:12px;margin-bottom:12px}
+.catalogTools label{flex:1;background:#101b1d;border:1px solid #3c5252;gap:9px;padding:0 12px;border-radius:9px;color:#99b0ad}
+.catalogTools label:focus-within{border-color:#8ad6b8}
+.catalogTools input{width:100%;color:#e3f6f0;font:inherit;background:transparent;height:39px;border:0;outline:none}
+.catalogTools input:focus-visible{outline:none}
+.catalogQuick{gap:5px;margin-bottom:12px}
+.catalogQuick button.box{font-size:13px}
+.catalogGrid{display:grid;grid-template-columns:177px 1fr;gap:14px;height:clamp(260px,52vh,537px)}
+.catalogGrid nav,.sceneList,#sourceResults,.sourceTips{overflow:auto;scrollbar-color:#4a6360 transparent}
+.catalogGrid nav{border-right:1px solid #344346;padding-right:10px}
+.catalogGrid nav button{justify-content:flex-start;padding-inline:9px;gap:7px;width:100%;font-size:13px;color:#c5d6d4;margin-bottom:3px}
+.catalogGrid nav button small{margin-left:auto;font-size:11px}
+.catalogGrid button:hover:not(:disabled),.sceneList button:hover:not(:disabled){background:#2b3d3f;color:#fff}
+.catalogDialog [aria-pressed=true],.catalogDialog [aria-pressed=true]:hover:not(:disabled),.catalogDialog .catItem:has([aria-pressed=true]){background:#234339;color:#acf4d5;border-color:#538771}
+#sourceResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start;padding-right:7px}
+.catItem{display:flex;align-items:center;border:1px solid #304244;background:#1e2b30;border-radius:11px;padding-right:5px}
+.catItem button[data-listen]{min-width:0;flex:1;text-align:left;justify-content:flex-start;gap:10px;padding:8px;border-color:transparent}
+.catItem .heart{margin:0;flex-shrink:0;color:#778c89}
+.catItem .heart.on{color:#ffb390}
+.catItem .face{width:42px}
+.catItem button>svg,.sceneListen>svg{margin-left:auto;flex-shrink:0}
+.catItem button>span,.sceneListen>span{min-width:0}
+.catItem b,.catItem small,.sceneListen b,.sceneListen small,.catalogFoot :is(b,small){display:block;font-size:14px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.catItem small,.sceneListen small,.catalogFoot small{margin-top:4px;font-size:12px;color:#b1c6c3;font-weight:400}
+.catEmpty{grid-column:1/-1}
+.catalogFoot{gap:8px;border-top:1px solid #354646;padding-top:15px;margin-top:16px}
+.catalogFoot b{color:#a7e8d0}
+.catalogDialog .primary{background:#9beaca;color:#12372a}
+.catalogDialog .primary:hover:not(:disabled){color:#113325;background:#bdffe2}
+dialog.sceneDialog{max-width:min(750px,92vw)}
+.sceneList{max-height:63vh;padding-right:6px}
+.sceneList .row{padding-block:6px;border-bottom:1px solid #304347}
+.sceneListen{flex:1;min-width:0;text-align:left;justify-content:flex-start;padding:9px;gap:11px}
+.sceneListen>small{margin-left:auto;flex-shrink:0}
+.sceneListen>svg{margin-left:3px}
+dialog.tipsDialog{max-width:590px}
+.sourceIntro,.sourceTips>div{display:flex;gap:16px;border-bottom:1px solid #3a514c;padding-block:10px;font-size:14px}
+#dialog .sourceIntro p{font-size:13px;margin:6px 0}
+.sourceIntro .sourceIcon{align-self:center}
+.sourceTips{max-height:42vh;margin-bottom:15px}
+.sourceTips b{color:#92dec1;flex:0 0 135px}
+.sourceTips span{color:#c1d4ce}
+#console{height:clamp(426px,calc(100dvh - clamp(56px,7vh,69px) - 32px - var(--space)*6 - clamp(62px,8.5vh,86px) - 216px),800px)}
+@media(max-width:1490px){
+ #engineBar button{font-size:12.5px;padding-inline:7px}
+ #engines{gap:1px}
+}
+@media(max-width:1340px){
+ #engines button svg,#actions.sourceActions svg{display:none}
+}
+@media(max-width:1170px){
+ #engineBar{gap:3px}
+ #engineBar button{padding-inline:6px;font-size:12px}
+ #quick .sourceIcon{width:32px}
+ #quick .sourceIcon svg{width:20px}
+}
+@media(max-width:1110px){
+ #engineBar :is(#scenes,#catalog) svg,#catalog b{display:none}
+ #engineBar button{padding-inline:5px}
+ #actions.sourceActions button{font-size:11px}
+}
+@media(max-height:820px){
+ #console{height:calc(100dvh - 416px);min-height:395px}
+ #engineBar button{min-height:30px}
+ #right.hasSource #simple:has(select) .ends{display:none}
+}
+@media(max-height:765px){
+ #console{min-height:370px;height:calc(100dvh - 400px)}
+ #engineBar{margin-block:-3px}
+ #engineBar button{min-height:28px}
+ #right.hasSource #simple:has(select) .knob{padding:0}
+ #right.hasSource .sourceOptions{padding:2px 0}
+ #right.hasSource .sourceOptions select{height:27px}
+ .sourceLab #labBody{min-height:254px;max-height:39vh}
+ .catalogGrid{height:48vh}
+}

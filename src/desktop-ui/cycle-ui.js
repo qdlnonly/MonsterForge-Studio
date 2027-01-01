@@ -14,7 +14,7 @@ function cycleToggle(){
  edit(()=>doc.seam=!doc.seam)
 }
 function shapeLabel(l){
- return doc.seam&&l.live&&l.cycleShape!=='gesture'?cycleShapes[l.cycleShape]:''
+ return doc.seam&&l.live&&l.cycleShape!=='gesture'?(l.source?{hum:'Ровно',breath:'Волна',pulse:'Два пика'}:cycleShapes)[l.cycleShape]:''
 }
 function selectShape(name){
  if(!active().live)return;
@@ -34,16 +34,16 @@ function cycleInfo(plan,l){
   button.textContent=label||'';button.onclick=fn||null
  }
  if(!doc.seam)return say('Замкни текущий звук или выбери готовую форму. Исходный жест сохранится.','Замкнуть',cycleToggle);
- if(l.mute||!l.level)return say('Слой не слышен. Сейчас показан стык остальных голосов.','Включить слой',()=>edit(a=>{a.mute=false;if(!a.level)a.level=80}));
+ if(l.mute||!l.level)return say('Слой не слышен. Сейчас показан стык остальных слоёв.','Включить слой',()=>edit(a=>{a.mute=false;if(!a.level)a.level=80}));
  if(!spansCycle(l,plan)){
-  if(plan.sec>6)return say('Этот слой короче микса. Для непрерывного голоса выбери цикл до 6 с.','Слои',openTracks);
+  if(plan.sec>6)return say('Этот слой короче микса. Для непрерывного звука выбери цикл до 6 с.','Слои',openTracks);
   return say('Слой не покрывает весь цикл. Можно растянуть его без изменения высоты.','На весь цикл',()=>edit(a=>{a.offset=0;duration(a,plan.sec)}))
  }
  if(l.fi||l.fo)return say('На краю слоя есть затухание. Оно может создавать пульсацию.','Убрать фейды',()=>edit(a=>a.fi=a.fo=0));
  if(!l.live)return say('Сглаживается готовый звук. Для выбора формы включи живой голос.','Живой голос',()=>edit(a=>a.live=true));
  if(!l.amp[0]&&!l.amp.at(-1))return say('На стыке громкость опущена до нуля. Проверь «Интонацию».','Громкость',()=>{openLab();lab.tab=2;labTab()});
- if(l.cycleShape==='gesture'&&controlPath(l,plan)[0][1]<.16)return say('Напор на стыке низкий. Подними край кривой или попробуй «Ровный гул».','Кривые',()=>tabPage('motion'));
- if(l.mix>=90)return say('Преобладает запись. Её собственный ритм может остаться слышен.','Животные',()=>$('#recordTab').click());
+ if(l.cycleShape==='gesture'&&controlPath(l,plan)[0][1]<.16)return say('На стыке низкое значение первой оси. Подними край кривой или попробуй «Ровный гул».','Кривые',()=>tabPage('motion'));
+ if(l.mix>=90)return say('Преобладает запись. Её собственный ритм может остаться слышен.','Запись',()=>$('#recordTab').click());
  say('Потяни границы перехода или сравни «До» и «Слушать стык».','Кривые',()=>tabPage('motion'))
 }
 function drawCycle(){
@@ -63,6 +63,8 @@ function drawCycle(){
  const allow=l.live;
  for(const b of $$('#loopShapes button')){
   const current=allow&&on&&b.dataset.shape===l.cycleShape;
+  const alt={hum:'Ровно',breath:'Волна',pulse:'Два пика'};
+  const key=b.dataset.shape;b.lastChild.textContent=l.source&&alt[key]||cycleShapes[key];
   b.classList.toggle('on',current);b.ariaPressed=current;b.disabled=!allow
  }
  paintWidth(plan);cycleInfo(plan,l);

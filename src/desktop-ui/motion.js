@@ -57,6 +57,7 @@
         ${actions.map(([key,text,title])=>`<button type="button" data-do="${key}" aria-label="${text}" title="${title}">${icon(key)}<span>${text}</span></button>`).join("")}
       </div>
     </div>`;
+    if(layer.axes)root.querySelectorAll('[data-axis]').forEach((el,i)=>el.textContent=layer.axes[i]);
     const panel = root.firstElementChild, grid = panel.querySelector(".mo-grid");
     const dots = grid.querySelector(".mo-dots"), aim = grid.querySelector(".mo-aim");
     const area = grid.querySelector("polygon"), [other, front] = grid.querySelectorAll("polyline");

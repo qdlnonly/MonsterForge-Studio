@@ -17,5 +17,5 @@ function steer(){
 const tipArea=$('#hotkeys'),tipBase=tipArea.innerHTML;
 document.addEventListener('pointerover',e=>{
  let target=e.target.closest('.knob');
- if(target&&target.closest('#tools'))tipArea.textContent=props[target.dataset.key][4];else if(!tipArea.querySelector('kbd'))tipArea.innerHTML=tipBase
+ if(target&&target.closest('#tools'))tipArea.textContent=knobSpec(target.dataset.key)[4];else if(!tipArea.querySelector('kbd'))tipArea.innerHTML=tipBase
 })

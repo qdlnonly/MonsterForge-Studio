@@ -37,7 +37,7 @@ function bindSteady(button,l){
 function details(){
  if(!wide)return;
  let l=active();
- $('#detail').innerHTML='<div class="row"><h3>Слой '+(doc.selected+1)+' · '+names[l.preset]+' · '+(shapeLabel(l)||(l.live&&l.drawn?'Свой жест':actions[l.action]))+'</h3><span class="spacer"></span><button id="wideSteady" class="steady" role="switch"><i></i>Ровная громкость</button><button id="clone" class="box" '+(doc.layers.length===8?'disabled':'')+'>'+I('copy',16)+'Дублировать</button></div><div class="grid-detail">'+knobs(['offset','duration','level','fi','fo','bi','bo'])+'</div>';
+ $('#detail').innerHTML='<div class="row"><h3>Слой '+(doc.selected+1)+' · '+layerTitle(l)+' · '+(shapeLabel(l)||(performanceName(l)))+'</h3><span class="spacer"></span><button id="wideSteady" class="steady" role="switch"><i></i>Ровная громкость</button><button id="clone" class="box" '+(doc.layers.length===8?'disabled':'')+'>'+I('copy',16)+'Дублировать</button></div><div class="grid-detail">'+knobs(['offset','duration','level','fi','fo','bi','bo'])+'</div>';
  bindSteady($('#wideSteady'),l);
  $('#clone').onclick=()=>addLayer(l.action,true);
  attachKnobs()
@@ -62,7 +62,7 @@ function drag(e,i,scale){
   if(how==='fi')l.fi=snap(base.fi+dt,0,l.duration-l.fo);
   if(how==='fo')l.fo=snap(base.fo-dt,0,l.duration-l.fi);
   if(how==='bi'||how==='bo')l[how]=clamp(Math.round(base[how]*20*Math.pow(2,(ev.clientY-y)/36))/20,.2,4);
-  for(let n of $$('.knob')){let k=n.dataset.key,r=n.querySelector('input[type=range]');if(!r)continue;r.max=bound(k,l);r.value=l[k];rangeStyle(r);if(n.querySelector('button'))n.querySelector('button').textContent=unit(k,l[k])}
+  for(let n of $$('.knob')){let k=n.dataset.key,r=n.querySelector('input[type=range]');if(!r)continue;r.max=bound(k,l);r.value=layerField(l,k);rangeStyle(r);if(n.querySelector('button'))n.querySelector('button').textContent=unit(k,layerField(l,k))}
   schedule()
  }
  function end(){
@@ -90,7 +90,7 @@ function drawTracks(){
   let w='calc((100% - var(--cap) - 7px) * '+z+' + var(--cap))';
   let row=doc.layers.map((l,i)=>{
    let current=i===doc.selected;
-   return '<div class="track '+(current?'selected ':'')+(l.mute?'off':'')+'" data-i="'+i+'"><div class="trackinfo"><button class="icon unmute" title="'+(l.mute?'Включить':'Выключить')+' слой">'+I(l.mute?'mute':'sound',16)+'</button><button class="clipname" title="Выбрать слой · '+names[l.preset]+'"><b>'+(shapeLabel(l)||(l.live&&l.drawn?'Свой жест':actions[l.action]))+'</b><small>'+names[l.preset]+'</small></button><button class="icon delete" title="Удалить слой" '+(doc.layers.length<2?'disabled':'')+'>'+I('trash',15)+'</button></div><div class="lane"><div class="clip" style="left:'+100*l.offset/scale+'%;width:'+100*l.duration/scale+'%" title="Двигай слой или тяни его края · '+fmt(l.offset)+' с + '+fmt(l.duration)+' с"><canvas></canvas><i class="edge" data-how="begin" title="Растянуть слева"></i><i class="edge last" data-how="end" title="Растянуть справа"></i>'+makeFade(l,'fi')+makeFade(l,'fo')+'</div><i class="trackline" data-scale="'+scale+'"></i></div></div>'
+   return '<div class="track '+(current?'selected ':'')+(l.mute?'off':'')+'" data-i="'+i+'"><div class="trackinfo"><button class="icon unmute" title="'+(l.mute?'Включить':'Выключить')+' слой">'+I(l.mute?'mute':'sound',16)+'</button><button class="clipname" title="Выбрать слой · '+layerTitle(l)+'"><b>'+(shapeLabel(l)||(performanceName(l)))+'</b><small>'+layerTitle(l)+'</small></button><button class="icon delete" title="Удалить слой" '+(doc.layers.length<2?'disabled':'')+'>'+I('trash',15)+'</button></div><div class="lane"><div class="clip" style="left:'+100*l.offset/scale+'%;width:'+100*l.duration/scale+'%" title="Двигай слой или тяни его края · '+fmt(l.offset)+' с + '+fmt(l.duration)+' с"><canvas></canvas><i class="edge" data-how="begin" title="Растянуть слева"></i><i class="edge last" data-how="end" title="Растянуть справа"></i>'+makeFade(l,'fi')+makeFade(l,'fo')+'</div><i class="trackline" data-scale="'+scale+'"></i></div></div>'
   }).join('');
   root.innerHTML='<div class="board" style="width:'+w+'"><div class="ruler">'+ruler+'</div>'+row+'</div>';
   for(let el of root.querySelectorAll('.track')){

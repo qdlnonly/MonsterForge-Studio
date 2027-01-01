@@ -23,7 +23,7 @@ $('#undo').onclick=()=>historyMove(undoStack,redoStack);
 $('#redo').onclick=()=>historyMove(redoStack,undoStack);
 $('#reset').onclick=()=>edit(l=>{Object.assign(l,l.origin);l.basis=l.origin;l.batch=0},true);
 $('#roll').onclick=()=>{if(page!=='versions')tabPage('versions');edit(l=>{l.batch=uid();l.basis=tone(l)})};
-$('#add').onclick=e=>popup(e.currentTarget,[...Object.keys(actions).map(k=>[k,actions[k],()=>addLayer(k)]),['copy','Дублировать слой',()=>addLayer('',true)]]);
+
 $('#expand').onclick=openTracks;
 $('#name').onclick=renameProject;
 $('#new').onclick=()=>replaceDocument(initial());
@@ -60,7 +60,7 @@ window.addEventListener('keydown',e=>{
  let id=commands[k];if(!id||wide&&!['play','rewind','undo','redo','loop'].includes(id))return;
  e.preventDefault();if(!e.repeat){$('#'+id).click();if(wide)$('#wloop').classList.toggle('on',looping)}
 });
-installLive();installSounds();listen();refresh();
+installLive();installSounds();installSources();listen();refresh();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawScope();drawCards();drawTracks()},50)});
 new ResizeObserver(()=>{drawScope()}).observe($('#scope'));

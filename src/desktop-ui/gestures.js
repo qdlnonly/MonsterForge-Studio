@@ -14,7 +14,7 @@ function currentMotions(){
 }
 function gestureLibrary(){
  const l=active(),list=currentMotions();
- modal('Мои жесты','<p>Сохрани движение, чтобы использовать его в других проектах. Здесь хранятся напор, открытие пасти и длительность.</p>'+
+ modal('Мои жесты','<p>Сохрани движение, чтобы использовать его в других проектах. Здесь хранятся обе оси движения и длительность.</p>'+
  (l.live?'<form id="storePath" class="row"><input id="pathName" class="field" placeholder="Название жеста" required maxlength="48" autocomplete="off"><button class="primary">'+I('plus',15)+'Сохранить жест</button></form>':'')+
  '<div id="gestureList"></div><small>Коллекция хранится на этом компьютере. Текущий жест также сохраняется в файле проекта.</small>');
  function saveList(){
@@ -23,7 +23,7 @@ function gestureLibrary(){
  }
  function rebuild(){
   const root=$('#gestureList');
-  root.innerHTML=list.map((g,i)=>'<div class="row"><button class="useGesture" title="Применить к текущему голосу и послушать"><svg viewBox="0 0 90 32">'+[1,2].map(n=>'<polyline points="'+g.path.map(p=>[p[0]*90,30-28*p[n]].join(',')).join(' ')+'" fill="none" stroke="'+(n===1?'#87e5c1':'#ffae72')+'" stroke-width="1.6"/>').join('')+'</svg><b>'+esc(g.name)+'</b><span>'+fmt(g.duration)+' с</span>'+I('play',15)+'</button><button class="icon deleteGesture" title="Удалить из коллекции">'+I('trash',15)+'</button></div>').join('')||'<p>Пока нет сохранённых жестов.</p>';
+  root.innerHTML=list.map((g,i)=>'<div class="row"><button class="useGesture" title="Применить к текущему источнику и послушать"><svg viewBox="0 0 90 32">'+[1,2].map(n=>'<polyline points="'+g.path.map(p=>[p[0]*90,30-28*p[n]].join(',')).join(' ')+'" fill="none" stroke="'+(n===1?'#87e5c1':'#ffae72')+'" stroke-width="1.6"/>').join('')+'</svg><b>'+esc(g.name)+'</b><span>'+fmt(g.duration)+' с</span>'+I('play',15)+'</button><button class="icon deleteGesture" title="Удалить из коллекции">'+I('trash',15)+'</button></div>').join('')||'<p>Пока нет сохранённых жестов.</p>';
   $$('.useGesture').forEach((b,i)=>b.onclick=()=>{
     const g=list[i];closeModal();page='motion';
     edit(a=>{a.cycleShape='gesture';a.path=copy(g.path);a.live=a.drawn=true;a.mute=false;duration(a,g.duration)},true)
@@ -35,7 +35,7 @@ function gestureLibrary(){
  }
  rebuild();
  if(l.live){
-  const n=$('#pathName');n.value=names[l.preset]+' · '+fmt(l.duration)+' с';n.focus();n.select();
+  const n=$('#pathName');n.value=layerTitle(l)+' · '+fmt(l.duration)+' с';n.focus();n.select();
   $('#storePath').onsubmit=e=>{
    e.preventDefault();if(!n.value.trim())return;
    list.unshift({name:n.value.trim(),duration:l.duration,path:copy(sourceGesture(l))});

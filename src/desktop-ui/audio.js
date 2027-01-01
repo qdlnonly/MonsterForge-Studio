@@ -53,7 +53,7 @@ function syncSound(play=false){
  if(play)start(0);
  else if(voice)start(t>=pcm.length/sr?t%(pcm.length/sr):t);
  else paused=Math.min(paused,pcm.length/sr);
- $('#mode').textContent=comparing?'Слушаешь исходный голос':list.every(l=>l.mute||!l.level)?'Все слои выключены':'';
+ $('#mode').textContent=comparing?'Исходный тембр':list.every(l=>l.mute||!l.level)?'Все слои выключены':'';
  $('#compare').classList.toggle('on',comparing);$('#compare span').textContent=comparing?'К правкам':'Сравнить';
  $('#scope').setAttribute('aria-valuemax',String(pcm.length/sr));
  updateTime();drawScope();if(page==="cycle")drawCycle()

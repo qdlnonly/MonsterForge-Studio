@@ -86,6 +86,13 @@ async function exercise() {
   await listen("Loop after theme change");
   check(voice?.source===source && source.loop && original===stamp(),"Playback restarted");
   click("#themeToggle");click("#play");click("#loop");
+  click('[data-group="material"]');pause(true);
+  await sleep(110);
+  key("KeyW");await listen("Material worklet");
+  check(stroke?.armed && stroke.layer.source.id==="mat-pipe","Live material unavailable");
+  key("Escape");await sleep(110);
+  click("#undo");pause(true);
+  check(!dirty() && original===stamp(),"Source history changed on cancellation");
   master.disconnect(analyser);
   pause(true);
 
@@ -189,6 +196,27 @@ module.exports=async function run(win,outputFolder) {
   // The importer may reconstruct layer keys in a different property order.
   const reopened=await evaluate("reopen",`return (${reopen})(${JSON.stringify(input)});`);
   assert.deepEqual(JSON.parse(reopened),saved.project);
+  const scene=await evaluate("nativeScene",`
+    $("#scenes").click();$$(".sceneAdd")[2].click();pause(true);
+    const layers=doc.layers;
+    if(doc.soundIndex!==1||!layers.some(l=>l.source)||!layers.some(l=>!l.source))throw Error("Expected mixed scene");
+    const save=id=>new Promise((resolve,reject)=>{
+      window.addEventListener("forge-download",e=>e.detail.status==="saved"?resolve():reject(Error(id)),{once:true});
+      $(id).click()
+    });
+    $("#name").click();$("#title").value="Смешанная сцена";$("#rename").requestSubmit();
+    setFormat(0);await save("#save");await save("#export");
+    return {mark:stamp(),pcm:b64(pack16(pcm)),wave:b64(soundBytes(soundData(doc)))}
+  `);
+  const sceneFiles=recent().filter(file=>file.endsWith(".forge")&&file!==projects[0]);
+  assert.equal(sceneFiles.length,1);
+  const sceneData=fs.readFileSync(sceneFiles[0]);
+  const stored=JSON.parse(sceneData.toString("utf8"));
+  assert.equal(stored.version,8);
+  assert(waves().some(w=>w.bytes.equals(Buffer.from(scene.wave,"base64"))),"Scene WAV differs from preview");
+  const mixed={name:path.basename(sceneFiles[0]),bytes:sceneData.toString("base64"),mark:scene.mark,pcm:scene.pcm};
+  const replay=await evaluate("restoreScene",`return (${reopen})(${JSON.stringify(mixed)});`);
+  assert.deepEqual(JSON.parse(replay),stored.project);
   const result=await evaluate("auto",`const realDownload=download;
     try {
       ${suite}
@@ -197,6 +225,6 @@ module.exports=async function run(win,outputFolder) {
   assert.deepEqual(result.errors,[],"Uncaught renderer errors");
   assert(result.tests>=215,"Incomplete auto.test: "+result.tests);
   const wav=waves().length;
-  assert.equal(wav,3+2+5+2,"Missing or overwritten native batch WAV files");
+  assert.equal(wav,3+1+2+5+2,"Missing or overwritten native batch WAV files");
   return {tests:result.tests,audio:result.audio,roundtrip:true,wav};
 };

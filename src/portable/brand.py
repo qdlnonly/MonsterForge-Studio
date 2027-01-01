@@ -10,7 +10,7 @@ import sys
 
 NAME = "MonsterForge Studio"
 FILENAME = "MonsterForge.exe"
-VERSION = (1, 2, 1)
+VERSION = (2, 0, 0)
 # The Windows x64 Electron distribution uses group 1 and version 1, both en-US.
 LANG = 0x0409
 RT_ICON, RT_GROUP_ICON, RT_VERSION = 3, 14, 16

@@ -109,7 +109,7 @@ test(orig.length===42000&&audible(orig),'orig');
  pause(true);replaceDocument(initial());if($('#discard'))$('#discard').click();test(stamp()===x,'restore document');
 }
 $('#steer').click();test($$('.goal').length===6,'guided options');$$('.goal')[0].click();test(active().size===78,'goal applied');$('#undo').click();test(eq(orig,pcm),'goal undo')
-$('#add').click();$$('#popover button')[2].click();$('#expand').click();knob('offset',12,'#detail');$('#bigtracks .selected .unmute').click();test(pcm.length===42000,'no muted tail');$('#dismiss').click()
+$('#add').click();$('[data-add-action=attack]').click();$('#expand').click();knob('offset',12,'#detail');$('#bigtracks .selected .unmute').click();test(pcm.length===42000,'no muted tail');$('#dismiss').click()
 $('#expand').click();knob('duration',2,'#detail');knob('fi',.5,'#detail');knob('fo',.5,'#detail');
 let dur=$('#detail [data-key=duration] input');dur.value=.2;dur.oninput();dur.value=2;dur.oninput();dur.onchange();
 test(active().fi===.5&&active().fo===.5,'gesture memory');
@@ -138,7 +138,7 @@ knob('mix',0);$('#advanced').click();test($('.knob[data-key=grain] input').disab
 $('#animal').value='wolves';$('#animal').dispatchEvent(new Event('change'));test(active().mix===40&&active().recording==='wolves','animal')
 $('.voice[data-p="0"]').click();test(active().mix===40&&active().recording==='wolves','keep animal');knob('mix',0);test(eq(orig,pcm),'hidden settings')
 $('#actions [data-action=breath]').click();test(active().action==='breath','breath')
-$('#add').click();$$('#popover button')[1].click();test(doc.layers.length===2&&doc.selected===1&&active().action==='growl','add')
+$('#add').click();$('[data-add-action=growl]').click();test(doc.layers.length===2&&doc.selected===1&&active().action==='growl','add')
 $('#expand').click();test($('#bigtracks')&&wide,'wide')
 knob('offset',.5,'#detail');knob('fi',.3,'#detail');knob('fo',.45,'#detail');knob('bi',1.8,'#detail');knob('level',26,'#detail');await wait();
 test(active().offset===.5&&pcm.length===54000&&active().fi===.3&&active().fo===.45&&active().bi===1.8&&active().level===26,'fades')
@@ -339,5 +339,54 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  test(header.getUint32(24,true)===48000&&header.getUint16(34,true)===24&&header.getUint32(40,true)===pcm.length*6,'48/24 loop WAV');
  test(header.getUint32(bytesOut.length-12,true)===pcm.length*2-1,'48k loop end');
  setFormat(0);$('#new').click();if($('#discard'))$('#discard').click()
+}
+{
+ pause(true);tabPage('pad');
+ const baseline=stamp(),original=pcm.slice();
+ const say=s=>{const b=$(s);test(b&&!b.disabled,'available '+s);b.click()};
+ say('#catalog');test($$('[data-listen]').length===48+ForgeSources.bank.size,'all sources');
+ $('#findSource').value='сталь труба';$('#findSource').oninput();
+ say('[data-listen="mat-pipe"]');
+ test(stamp()===baseline&&eq(pcm,original),'preview changes nothing');
+ say('#replaceSource');pause(true);
+ test(active().source.id==='mat-pipe'&&active().duration===1.6&&!eq(original,pcm),'material replaces voice');
+ const pipe=pcm.slice(),pipeState=stamp();
+ const material=$('#tools [data-config="material"]');material.value='wood';material.onchange();pause(true);
+ test(active().source.material==='wood'&&!eq(pcm,pipe)&&pcm.length===pipe.length,'wood without retiming');
+ say('[data-mode=break]');pause(true);
+ test(active().source.mode==='break','interaction');
+ say('#curvesTab');say('[data-pattern=pair]');pause(true);
+ test(motionId(active())==='pair','choose gesture');
+ say('#padTab');say('#openLab');
+ const control=$('#labBody [data-field=hardness] input');
+ control.value=12;control.oninput();control.onchange();say('#applyLab');
+ test(active().source.hardness===12,'contact edited');
+ for(let i=0;i<4;i++)say('#undo');
+ pause(true);test(stamp()===pipeState&&eq(pcm,pipe),'source undo');
+ say('#add');say('[data-catalog=creature]');say('[data-listen="voice-10"]');say('#appendSource');pause(true);
+ test(doc.layers.length===2&&!active().source&&doc.layers[0].source.id==='mat-pipe','add voice over pipe');
+ say('#undo');pause(true);
+ say('#add');say('#duplicateLayer');pause(true);
+ test(doc.layers.length===2&&active().source.id==='mat-pipe','duplicate source');
+ knob('ring',4);test(doc.layers[0].source.ring!==4,'independent controls');
+ say('#new');if($('#discard'))say('#discard');pause(true);
+ for(const family of ForgeSources.groups.values()){
+  say('[data-group="'+family.id+'"]');pause(true);
+  test(sourceGroup(active())===family.id&&audible(pcm),family.id+' quick preview');
+  const before=stamp(),duration=active().duration;
+  knob(sourceMain(active())[0],29);pause(true);
+  test(active().duration===duration,family.id+' primary knob preserves time');
+  say('#openLab');say('#surprise');say('#applyLab');pause(true);
+  test(stamp()!==before&&audible(pcm),family.id+' lab');
+  say('#steer');test($('#modal').open,family.id+' help');say('#dismiss');
+  say('#seam');pause(true);test(doc.seam&&audible(pcm),family.id+' loop');say('#seam');pause(true);
+  say('#save');const data=JSON.parse(bytesOut);test(data.version===8&&checkProject(data)[0].layers[0].source.id===active().source.id,'source file '+family.id);
+  say('#new');if($('#discard'))say('#discard');
+ }
+ say('#scenes');say('.sceneListen');test(!dirty(),'scene preview');
+ say('.sceneAdd');pause(true);
+ test(projectSounds().length===2&&doc.layers.length>=3&&dirty()&&audible(pcm),'scene insert');
+ say('#undo');test(!dirty()&&doc.layers.length===1,'undo scene');
+ pause(true)
 }
 pause(true);document.title='DONE '+tests+' PCM '+pcm.length+' ctx '+ctx.state

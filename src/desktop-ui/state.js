@@ -26,7 +26,11 @@ function anatomyDefaults(p){
    sub:0,pack:0,shell:0,fang:0,bend:Array(9).fill(0),amp:Array(9).fill(100)}
 }
 const toneKeys=originalKeys.concat(Object.keys(anatomyDefaults(0)));
-function tone(o){return Object.fromEntries(toneKeys.map(k=>[k,o[k]]))}
+function tone(o){
+ const t=Object.fromEntries(toneKeys.map(k=>[k,o[k]]));
+ if(o.source)t.source=copy(o.source);
+ return t
+}
 function standard(p) {
  const natural=[0,1,1,0,1,4,6,5,11,2,1,7,11,8,11,11,9,7,3,2,0,8,5,9,8,9,7,9,3,2,1,0,11,11,11,11,0,8,3,10,7,2,11,8,9,10,11,9];
  return {preset:p,seed:p+1,size:[60,52,54,46,49,60,46,53,48,53,50,50][p>>2],power:72,roughness:[36,30,27,19,10,16,13,34,25,32,14,15][p>>2],air:[15,13,39,20,34,11,11,18,11,15,12,16][p>>2],mix:[50,36,23,20,15,20,20,32,29,25,10,17][p>>2],grain:8,tension:45,vibrato:22,pitch:p===0?2:0,formant:0,recording:fieldIds[natural[p]],...anatomyDefaults(p)};
@@ -102,8 +106,10 @@ function historyMove(from,to){
  if(switching){pause(true);if(wide)closeModal()}
  to.push(step);doc=snapshotDoc(next);comparing=false;refresh(resume)
 }
-function star(p){if(likes.has(p))likes.delete(p);else likes.add(p);try{localStorage.setItem('mf-stars',JSON.stringify([...likes]))}catch{}drawShelf();drawHero()}
-function choose(p){if(active().preset===p){comparing=false;syncSound(true);return}
+function star(p){starSource(p)}
+function choose(p){
+ if(active().source){selectSource('voice-'+p);return}
+ if(active().preset===p){comparing=false;syncSound(true);return}
  edit(l=>{let base=standard(p);
  if(l.live||takes.has(l.recording)){base.mix=l.mix;if(l.mix||takes.has(l.recording)){base.recording=l.recording;base.grain=l.grain}}
  Object.assign(l,base,{origin:base,basis:base,batch:0,mute:false})},true);
@@ -112,6 +118,7 @@ function changeAction(a){if(a===active().action&&!active().drawn&&active().cycle
  edit(l=>{if(!l.drawn&&Math.abs(l.duration-defaultTime[l.action])<.0001&&!l.fi&&!l.fo)l.duration=defaultTime[a];l.action=a;l.cycleShape='gesture';l.path=templatePath(a);l.drawn=false;l.mute=false},true)}
 function shift(o,delta){let t=tone(o);for(let k in delta){let r=k==='pitch'?24:k==='formant'?12:0;t[k]=clamp(t[k]+delta[k],-r,r||100)}return t}
 function choices(l){
+ if(l.source)return sourceChoices(l);
  const a=l.basis,b=l.batch;
  const specs=b?[['Бархатный',{air:-8,roughness:-24,power:-10,formant:-3}],['Тяжёлый',{size:24,pitch:-2,power:17}],['Дикий',{tension:25,vibrato:28,mix:17,power:14,roughness:19}],['Чужой',{size:-13,grain:46,formant:5,pitch:-4,air:12}]]:
  [['Основной',{}],['Глубже',{size:24,pitch:-2,formant:-2,roughness:-10}],['Яростнее',{power:21,tension:32,roughness:30,vibrato:14,mix:-8}],['Мягче',{roughness:-30,air:-8,power:-20,tension:-16,mix:7,formant:-3}]];
@@ -134,7 +141,7 @@ function sourcePCM(layer,wrap,plan){
   return wrap?Seam.blend(classic,plan.ms):classic
  }
  const l=wrap?{...layer,path:linkedPath(layer,true,plan),bend:closeContour(layer.bend,plan.ratio)}:{...layer,path:sourceGesture(layer,plan)};
- const synth=wrap?LiveDSP.loop(l,plan.ms):LiveDSP.render(l,false);
+ const synth=l.source?ForgeSources.render(l,wrap?plan.ms:0):wrap?LiveDSP.loop(l,plan.ms):LiveDSP.render(l,false);
  if(!l.mix)return synth;
  // Stretch first. Finish the recording's own seam before mixing the two
  // sources, so a phase jump in a sample cannot disturb a periodic voice.

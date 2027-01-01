@@ -44,9 +44,11 @@ function switchSound(index){
 function nameDialog(mode){
  const rename=mode==='rename',clone=mode==='clone',sounds=projectSounds(),l=active();
  if(!rename&&sounds.length>=soundLimit)return;
- const help=rename?'Это имя будет на вкладке и в имени WAV.':clone?'У копии будут свои слои, кривые и настройки цикла. Их можно менять независимо.':'Один слой с голосом «'+esc(names[l.preset])+'» и записью выбранного слоя. Жест и кривые можно настроить заново.';
+ const motionOptions=l.source?Object.fromEntries(Object.entries(ForgeSources.paths).map(([k,a])=>[k,a[0]])):actions;
+ const defaultMotion=l.source?ForgeSources.preset(l).motion:'growl';
+ const help=rename?'Это имя будет на вкладке и в имени WAV.':clone?'У копии будут свои слои, кривые и настройки цикла. Их можно менять независимо.':'Один слой с источником «'+esc(layerTitle(l))+'» и записью выбранного слоя. Жест и кривые можно настроить заново.';
  modal(rename?'Переименовать звук':clone?'Дублировать звук':'Новый звук','<form id="soundForm"><label>Название звука<input id="soundName" class="field" placeholder="Например, Погоня" maxlength="64" required></label>'+
- (rename||clone?'':'<label>Начальный жест<select id="newAction">'+Object.keys(actions).map(k=>'<option value="'+k+'" '+(k==='growl'?'selected':'')+'>'+actions[k]+'</option>').join('')+'</select></label>')+
+ (rename||clone?'':'<label>Начальный жест<select id="newAction">'+Object.keys(motionOptions).map(k=>'<option value="'+k+'" '+(k===defaultMotion?'selected':'')+'>'+motionOptions[k]+'</option>').join('')+'</select></label>')+
  '<p id="soundHint" aria-live="polite"></p><div class="row"><button type="button" class="box" id="soundCancel">Отмена</button><span class="spacer"></span><button class="primary" id="confirmSound">'+(rename?'Готово':clone?'Создать копию':'Создать звук')+'</button></div></form>','soundDialog');
  const input=$('#soundName');input.value=rename?doc.soundName:otherName(clone?doc.soundName:'',clone?1:sounds.length+1);
  function validate(){
@@ -64,7 +66,9 @@ function nameDialog(mode){
   if(rename){edit(()=>doc.soundName=name);return}
   if(clone)sounds.push({...soundData(doc),name});
   else{
-   const next=Object.assign(fresh(l.preset,action),copy(tone(l)),{live:l.live,bend:Array(9).fill(0),amp:Array(9).fill(100)});
+   const base=l.source?sourceLayer(l.source.id):fresh(l.preset,action);
+   if(l.source)base.path=ForgeSources.path(action);
+   const next=Object.assign(base,copy(tone(l)),{live:l.live,bend:Array(9).fill(0),amp:Array(9).fill(100)});
    next.origin=copy(tone(next));next.basis=copy(next.origin);
    sounds.push({...soundData(initial()),name,layers:[next]})
   }
@@ -103,9 +107,9 @@ function listenRows(sounds){
 }
 const copyKinds={
  layer:['Слой целиком','Добавится отдельный слой с тембром, жестом, записью, кривыми и положением на шкале. Режим цикла останется у текущего звука.'],
- voice:['Тембр и устройство голоса','Заменит голос и его настройки. Движение, запись, длительность и кривые останутся прежними.'],
- gesture:['Жест и длительность','Перенесёт напор, раскрытие пасти и длину фразы. Включит «Живой голос». Длинные переходы сократятся до длины слоя.'],
- curves:['Кривые высоты и громкости','Перенесёт кривые высоты и громкости из настроек голоса. Длительность и переходы останутся прежними.'],
+ voice:['Источник и тембр','Заменит источник и его настройки. Движение, запись, длительность и кривые останутся прежними.'],
+ gesture:['Жест и длительность','Перенесёт движение по обеим осям и длину фразы. Оси подстроятся под текущий источник. Длинные переходы сократятся до длины слоя.'],
+ curves:['Кривые высоты и громкости','Перенесёт кривые высоты и громкости из настроек источника. Длительность и переходы останутся прежними.'],
  recording:['Запись, подмес и зерно','Скопирует исходную запись и её настройки. В проекте хранится один экземпляр каждой загруженной записи.'],
  cycle:['Форма и настройки цикла','Перенесёт режим и ширину стыка для всего звука и форму цикла для выбранного слоя. Исходный жест сохранится.'],
  fx:['Эффект и эквалайзер','Перенесёт эффект, его кривые, эквалайзер, выходной уровень и нормализацию на весь звук. Слои останутся прежними.'],
@@ -121,11 +125,16 @@ function copyInto(destination,s,source,kind){
    l.cycleShape=source.cycleShape;l.cycleEdits=copy(source.cycleEdits);return
   }
   if(kind==='gesture'){
-   l.path=copy(gesturePath);l.live=true;l.drawn=source.drawn;l.action=source.action;
+   l.path=copy(gesturePath);l.live=true;l.drawn=source.drawn||sourceGroup(l)!==sourceGroup(source)||source.cycleShape!=='gesture';l.action=source.action;
    duration(l,source.duration);l.cycleShape='gesture';return
   }
   const fields={voice:[...toneKeys.filter(k=>!['mix','grain','recording','bend','amp'].includes(k)),'live'],curves:['bend','amp'],recording:['recording','mix','grain'],timing:['offset','duration','fi','fo','bi','bo']}[kind];
   for(const k of fields)l[k]=copy(source[k]);
+  if(kind==='voice'){
+   if(source.source)l.source=copy(source.source);else delete l.source;
+   l.origin=copy(tone(l));
+   if(source.source)l.drawn=true
+  }
   if(kind==='timing')l.steady=!!source.steady;
   if(kind!=='timing'){l.basis=copy(tone(l));l.batch=0}
 
@@ -150,14 +159,14 @@ function copyDialog(){
  function updateHint(){
   const append=kind.value==='layer',full=append&&doc.layers.length>=8;
   layer.disabled=kind.value==='fx';
-  $('#copyTarget').innerHTML='В '+destination+' · '+(kind.value==='fx'?'все слои':append?'новый слой':'слой '+(doc.selected+1)+' · '+esc(names[active().preset]));
+  $('#copyTarget').innerHTML='В '+destination+' · '+(kind.value==='fx'?'все слои':append?'новый слой':'слой '+(doc.selected+1)+' · '+esc(layerTitle(active())));
   $('#copyHint').textContent=full?'В этом звуке уже 8 слоёв. Выбери отдельные настройки или освободи слой.':copyKinds[kind.value][1];
   $('#copyHint').classList.toggle('warning',full);
   $('#previewPart').disabled=$('#applyElement').disabled=full;$('#applyElement').innerHTML=I(append?'plus':'paste',16)+(append?'Добавить слой':'Скопировать')
  }
  function sourceChanged(){
   release();
-  layer.innerHTML=current().layers.map((l,i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(names[l.preset])+' · '+actions[l.action]+' · '+fmt(l.duration)+' с'+(l.mute?' · выкл.':'')+'</option>').join('');
+  layer.innerHTML=current().layers.map((l,i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(layerTitle(l))+' · '+performanceName(l)+' · '+fmt(l.duration)+' с'+(l.mute?' · выкл.':'')+'</option>').join('');
   layer.value=String(current().selected);updateHint()
  }
  $('#listenFrom').onclick=e=>preview(soundMix(current()),e.currentTarget);

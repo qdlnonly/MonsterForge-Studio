@@ -14,6 +14,7 @@ function showPicker(open){
  else $('#browse').focus({preventScroll:true})
 }
 function drawQuick(){
+ if(active().source)return drawSourceQuick(active());
  let p=active().preset, pins=p<24?[0,5,10,14,17,23]:[24,30,32,36,42,45];
  const brief={0:'Титан',1:'Голем',2:'Тролль',3:'Страж',4:'Лев',5:'Волк',6:'Костяной пёс',7:'Гиена',8:'Ящер',9:'Кобра',10:'Дракон',11:'Василиск',12:'Скарабей',13:'Оса',14:'Матка роя',15:'Цикадник',16:'Плакальщица',17:'Дух',18:'Ледяная тень',19:'Рыцарь',20:'Левиафан',21:'Угорь',22:'Охотник',23:'Поющий кит',24:'Орёл',25:'Белая сова',26:'Ворон',27:'Райская птица',28:'Олень',29:'Кабан',30:'Медведь',31:'Древень',32:'Жаба-бык',33:'Тритон',34:'Лягушка',35:'Саламандра',36:'Тираннозавр',37:'Раптор',38:'Длинношей',39:'Птерозавр',40:'Страж',41:'Паровой зверь',42:'Боевой дрон',43:'Заводной паук',44:'Оракул',45:'Змей',46:'Ловец',47:'Звёздный скат'};
  if(!pins.includes(p))pins[(p%24)>>2]=p;
@@ -26,7 +27,7 @@ function LiveMonitor(){
  let synth=null;
  this.message=([kind,l,p,m])=>{
    if(kind==='stop')synth=null;
-   if(kind==='start')synth=LiveDSP.create(l,24000);
+   if(kind==='start')synth=(l.source?ForgeSources:LiveDSP).create(l,24000);
    if(synth)synth.set(p,m)
  };
  this.fill=buf=>{if(synth)synth.render(buf);else buf.fill(0)}
@@ -70,7 +71,8 @@ function traceFrame(){
  else recordPoint(t);
  if(t>=6){endStroke();return}
  $('#meter').style.width=t/6*100+'%';
- $('#readout').textContent='Синтез   ·   Напор '+fmt(stroke.x[0]*100,0)+' %   ·   Пасть '+fmt(stroke.x[1]*100,0)+' %';
+ const axes=axisNames(stroke.layer);
+ $('#readout').textContent=axes[0]+' '+fmt(stroke.x[0]*100,0)+' %   ·   '+axes[1]+' '+fmt(stroke.x[1]*100,0)+' %';
  $('#takeState').textContent='Запись  '+fmt(t)+' / 6 с';
  drawPad();stroke.raf=requestAnimationFrame(traceFrame)
 }
@@ -119,7 +121,7 @@ function endStroke(cancel=false){
  const rows=s.rows.filter(row=>row[0]<t-.004).map(([time,p,m])=>[time/t,p,m]);
  rows.push([1,...s.x]);
  edit(l=>{l.cycleShape='gesture';l.path=simplifyPath(rows);l.drawn=true;l.mute=false;duration(l,len)},s.resume||looping);
- notify('Жест записан · '+fmt(len)+' с. Выбери другое существо или открой «Кривые».')
+ notify('Жест записан · '+fmt(len)+' с. Выбери другой источник или открой «Кривые».')
 }
 function drawPad(at=null){
  if(page!=='pad'||!active().live||pad.hidden)return;
@@ -182,7 +184,7 @@ function motionChange(path,phase,original,viewPlan){
  }
  if(derived)active().cycleEdits[base.cycleShape]=result;
  else {active().path=result;active().drawn=true}
- for(let b of $$('#actions button'))b.classList.remove('on');
+ for(let b of $$('#actions button:not([data-mode])'))b.classList.remove('on');
  if(phase==='commit'){
   commit();if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0}
   syncSound(!voice);drawTracks();drawCards();takeLabel();drawCycle()
@@ -190,11 +192,18 @@ function motionChange(path,phase,original,viewPlan){
 }
 function takeLabel(){
  let l=active();
- $('#takeState').textContent=!l.live?'Классика':(shapeLabel(l)||(l.drawn?'Свой жест':actions[l.action]))+'  ·  '+fmt(l.duration)+' с';
+ $('#takeState').textContent=!l.live?'Классика':(shapeLabel(l)||performanceName(l))+'  ·  '+fmt(l.duration)+' с';
  $('#takeState').classList.toggle('saved',!!l.drawn)
 }
 function drawPerformance(){
  let l=active();drawQuick();takeLabel();
+ const [y,x]=axisNames(l);
+ $('#padTab').innerHTML=I('signal')+(l.source?'Живой звук':'Живой голос');
+ $('#pressure').textContent='↑  '+y;
+ $('#jaw').textContent=(l.source?x:'Открыть пасть')+'  →';
+ $('#padHelp span').textContent=l.source?.mode==='hit'?'Начни сверху. Опусти мышь и подними для нового удара':l.source?'Вверх — '+y.toLowerCase()+', вправо — '+x.toLowerCase():'Веди вверх для напора, вправо — чтобы открыть пасть';
+ pad.ariaLabel='Записать жест. Вверх — '+y.toLowerCase()+', вправо — '+x.toLowerCase()+'. Можно удерживать W.';
+ if(l.source)drawSourceActions(l);
  for(let [tab,id] of [['pad','padTab'],['motion','curvesTab'],['cycle','cycleTab'],['versions','variantsTab']]){
   $('#'+id).classList.toggle('on',tab===page);
   $('#'+tab).hidden=page!==tab||(!l.live&&tab!=='versions'&&tab!=='cycle')
@@ -204,7 +213,7 @@ function drawPerformance(){
  drawCycle();
  if(page==='motion'&&l.live){
   const plan=loopPlan(),wrap=spansCycle(l,plan),base=copy(l);
-  mountMotion($('#motion'),{...l,path:controlPath(l,plan),seam:wrap,
+  mountMotion($('#motion'),{...l,axes:[y,x],path:controlPath(l,plan),seam:wrap,
    projection:wrap?path=>{
     const raw=remapInput(path,base,plan),next={...base};
     if(base.cycleShape==='gesture')next.path=raw;

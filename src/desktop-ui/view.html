@@ -31,7 +31,7 @@ try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.datas
 <section id="soundBar" class="row" aria-label="Звуки проекта">
  <button id="soundList" title="Все звуки проекта"><span>Звуки</span><b>1</b><i i="down"></i></button>
  <nav id="soundTabs" aria-label="Выбрать звук"></nav>
- <button id="addSound" title="Добавить звук с тембром текущего слоя"><i i="plus"></i>Новый звук</button>
+ <button id="addSound" title="Добавить звук с источником текущего слоя"><i i="plus"></i>Новый звук</button>
  <button id="demoSound" title="Открыть пример с пятью звуками одного существа"><i i="folder"></i>Пример · Ледяной дракон</button>
  <span class="spacer"></span>
  <div id="soundActions" class="row">
@@ -40,10 +40,13 @@ try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.datas
   <button id="deleteSound" class="icon" title="Удалить звук"><i i="trash"></i></button>
  </div>
  <span class="sep"></span>
- <button id="copyElement" title="Скопировать слой, тембр, жест или другие настройки из другого звука"><i i="paste"></i>Взять из звука</button>
+ <button id="copyElement" title="Скопировать слой, источник, жест или другие настройки из другого звука"><i i="paste"></i>Взять из звука</button>
  <button id="exportSounds" title="Экспортировать несколько звуков отдельными WAV"><i i="download"></i>Все WAV</button>
 </section>
-<section id="creatures" aria-label="Голоса существ">
+<div id="engineBar" class="row"><nav id="engines" aria-label="Источник выбранного слоя"></nav>
+ <span class="spacer"></span><button id="scenes" title="Примеры готовых звуков со слоями"><i i="layers"></i>Сцены</button>
+ <button id="catalog" title="Найти, прослушать или добавить источник"><i i="search"></i>Каталог <b></b></button></div>
+<section id="creatures" aria-label="Быстрый выбор источника">
  <div id="quick"></div>
  <button id="browse"><i i="grid"></i>Все 48</button>
 </section>
@@ -88,7 +91,7 @@ try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.datas
      <label for="seamRange">Переход</label>
      <input id="seamRange" type="range" min="20" max="2000" step="1" value="320" aria-label="Длина перехода в миллисекундах">
      <output id="seamWidth" for="seamRange"></output>
-     <button id="seamAuto" title="Подобрать ширину по длине и движению голоса">Авто</button>
+     <button id="seamAuto" title="Подобрать ширину по длине и движению звука">Авто</button>
    </div>
    <div id="loopShapes" class="row"></div>
   </section>
@@ -100,7 +103,7 @@ try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.datas
   <div id="classic" hidden><h2>Классический синтез</h2><p>Слой из предыдущей версии. Сохрани его тембр и попробуй записать движение.</p><button id="toLive"><i i="signal"></i>Включить живой голос</button></div>
  </div>
  <div class="row" id="cycleHelp" hidden><span id="joinHint"></span><button id="joinAction"></button></div>
- <div id="gestures" class="row"><button id="library" title="Сохранить жест и применить его к другому голосу"><i i="folder"></i>Мои жесты</button><nav id="actions"></nav></div>
+ <div id="gestures" class="row"><button id="library" title="Сохранить жест и применить к другому источнику"><i i="folder"></i>Мои жесты</button><nav id="actions"></nav></div>
  <section id="player">
  <div id="transport" class="row">
  <button id="rewind" class="icon" title="В начало · Home"><i i="start"></i></button>
@@ -152,7 +155,7 @@ try{if(localStorage.getItem('mf-theme')==='light')document.documentElement.datas
 </aside>
 
 </div>
-<footer class="row"><button id="help"><i i="info"></i>Как пользоваться</button><span class="spacer"></span><div id="hotkeys"><kbd>Пробел</kbd> Слушать <kbd>W</kbd> Записать напор <kbd>L</kbd> Повтор <kbd>Ctrl Z</kbd> Отменить</div><span class="spacer"></span><button id="status" title="Выбрать формат экспорта WAV"></button></footer>
+<footer class="row"><button id="help"><i i="info"></i>Как пользоваться</button><span class="spacer"></span><div id="hotkeys"><kbd>Пробел</kbd> Слушать <kbd>W</kbd> Записать жест <kbd>L</kbd> Повтор <kbd>Ctrl Z</kbd> Отменить</div><span class="spacer"></span><button id="status" title="Выбрать формат экспорта WAV"></button></footer>
 <input id="import" type="file" accept=".forge" hidden>
 <input id="audiofile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" hidden>
 <div id="popover" hidden></div>
