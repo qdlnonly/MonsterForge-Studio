@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "scene": "night-brook",
+    "loop": true,
+    "edit": [
+      {
+        "layer": 1,
+        "params": {
+          "detail": 40
+        }
+      }
+    ]
+  },
+  "audio": true,
+  "acrossLoop": true,
+  "seconds": 3
+}

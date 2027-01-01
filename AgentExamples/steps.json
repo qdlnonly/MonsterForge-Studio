@@ -1,0 +1,15 @@
+{
+  "recipe": {
+    "preset": "move-stone"
+  },
+  "prefix": "step_stone",
+  "seed": 217435,
+  "count": 30,
+  "ranges": {
+    "power": 15,
+    "pitch": 5,
+    "duration": 8,
+    "contact": 30,
+    "seed": 1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Пять звуков для игры",
+  "rate": 48000,
+  "bits": 24,
+  "sounds": [
+    {
+      "name": "01 След на снегу",
+      "layers": [
+        {"preset":"move-beast","params":{"surface":"snow","size":67,"duration":0.74,"density":76,"scrape":65,"seed":19123}},
+        {"preset":"move-cloak","params":{"offset":0.02,"duration":0.57,"level":17,"pitch":-4,"fi":0.03,"fo":0.1}}
+      ],
+      "fx":{"normal":{"mode":"peak","peak":-3}}
+    },
+    {
+      "name": "02 Дыхание и рык",
+      "layers": [
+        {"preset":"voice-10","motion":"breath","params":{"duration":2.14,"level":61,"pitch":-4,"mix":24,"fo":0.61}},
+        {"preset":"voice-10","motion":"growl","params":{"offset":0.5,"duration":1.83,"fi":0.06,"fo":0.26,"pitch":-2,"roughness":25,"power":76}}
+      ],
+      "fx":{"preset":"cave","amount":18,"normal":{"mode":"peak","peak":-2}}
+    },
+    {
+      "name": "03 Защитное поле",
+      "layers": [
+        {"preset":"sci-charge","params":{"duration":0.64,"fo":0.11,"level":44}},
+        {"preset":"arcane-ward","params":{"offset":0.38,"duration":1.37,"pitch":3,"level":77,"fo":0.4}},
+        {"preset":"sci-pulse","params":{"offset":0.47,"duration":0.39,"pitch":-7,"level":47}}
+      ],
+      "fx":{"preset":"hall","amount":18,"normal":{"mode":"peak","peak":-2}}
+    },
+    {
+      "scene":"inventory",
+      "name":"04 Панель инвентаря",
+      "fx":{"normal":{"mode":"peak","peak":-4}}
+    },
+    {
+      "scene":"night-brook",
+      "name":"05 Ночной ручей",
+      "loop":true,
+      "edit":[{"layer":1,"params":{"near":59,"detail":49}}],
+      "fx":{"normal":{"mode":"lufs","target":-23,"peak":-3}}
+    }
+  ]
+}

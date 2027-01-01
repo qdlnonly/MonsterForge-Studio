@@ -1,0 +1,10 @@
+{
+  "recipe": {
+    "preset": "ui-click",
+    "params": {
+      "duration": 0.09,
+      "pitch": 2
+    }
+  },
+  "audio": false
+}

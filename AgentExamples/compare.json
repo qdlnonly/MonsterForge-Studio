@@ -1,0 +1,12 @@
+{
+  "a": {
+    "preset": "mat-pipe"
+  },
+  "b": {
+    "preset": "mat-pipe",
+    "params": {
+      "ring": 25
+    }
+  },
+  "audio": true
+}

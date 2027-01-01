@@ -1,0 +1,36 @@
+{
+  "title": "Выдох и рык",
+  "recipe": {
+    "name": "Погоня",
+    "layers": [
+      {
+        "preset": "voice-10",
+        "motion": "breath",
+        "params": {
+          "duration": 2.6,
+          "level": 58,
+          "fo": 0.6
+        }
+      },
+      {
+        "preset": "voice-10",
+        "motion": "growl",
+        "params": {
+          "offset": 0.5,
+          "duration": 1.9,
+          "fi": 0.08,
+          "fo": 0.21,
+          "pitch": -3
+        }
+      }
+    ],
+    "fx": {
+      "preset": "cave",
+      "amount": 19,
+      "normal": {
+        "mode": "peak",
+        "peak": -1
+      }
+    }
+  }
+}

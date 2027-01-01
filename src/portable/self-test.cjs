@@ -53,6 +53,15 @@ async function exercise() {
   check(typeof window.forgePortable?.begin==="function" && typeof window.forgePortable?.write==="function","Portable bridge missing");
   check(!dirty() && !voice && audible(pcm),"Expected fresh Studio");
   const original=stamp();
+  click("#agentSetup");
+  for(let i=0;i<80&&!$("#agentConfig").value;i++)await sleep(35);
+  check($("#agentConfig").value.includes("[mcp_servers.monsterforge]"),"No Codex configuration");
+  click('[data-client="claude"]');
+  check(JSON.parse($("#agentConfig").value).mcpServers.monsterforge.args[1]==="mcp","No Claude configuration");
+  click('[data-client="cli"]');
+  check($("#agentConfig").value.includes("MonsterForge-Agent.cmd"),"CLI example missing");
+  click("#dismiss");
+  check(original===stamp()&&!dirty(),"Connection setup altered the document");
   await primeLive();
   check(window.AudioWorkletNode && liveNode instanceof AudioWorkletNode,"AudioWorklet fallback: "+liveNode?.constructor.name);
   liveNode.addEventListener("processorerror",()=>errors.push("AudioWorklet processor error"));

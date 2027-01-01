@@ -1,5 +1,6 @@
 """Build the single offline Windows distribution from a verified Electron archive."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 
@@ -68,6 +70,20 @@ def stage(target, runtime_zip):
     for name in APP_FILES:
         shutil.copyfile(SHELL/name, app/name)
     shutil.copyfile(PREVIEW/'index.html', app/'index.html')
+    agent = app/'agent'
+    agent.mkdir()
+    for name in json.loads((PREVIEW/'agent-files.json').read_text('utf-8')):
+        if Path(name).name != name or not name.endswith('.cjs'):
+            raise ValueError('Bad agent module name')
+        shutil.copyfile(PREVIEW/'agent'/name, agent/name)
+    shutil.copyfile(ROOT/'src/agent/MonsterForge-Agent.cmd', target/'MonsterForge-Agent.cmd')
+    shutil.copyfile(ROOT/'AGENT.md', target/'AGENT.md')
+    (target/'AgentExamples').mkdir()
+    for source in sorted((ROOT/'AgentExamples').glob('*.json')):
+        if source.is_symlink() or not source.is_file():
+            raise ValueError('Invalid agent example')
+        json.loads(source.read_text('utf-8'))
+        shutil.copyfile(source, target/'AgentExamples'/source.name)
     for name in ('LICENSE', 'SOURCES.md', 'THIRD_PARTY.md', 'GUIDE.md'):
         shutil.copyfile(ROOT/name, target/('README.md' if name == 'GUIDE.md' else name))
     # Ship only the curated .forge and .wav files. No local browser data or test exports.
@@ -101,7 +117,9 @@ def test(target, scratch):
     for key in ('NODE_OPTIONS', 'NODE_PATH', 'ELECTRON_RUN_AS_NODE'):
         env.pop(key, None)
     print('Running Studio offline tests', flush=True)
-    result = subprocess.run([tree/'MonsterForge.exe'], cwd=tree, env=env, timeout=420,
+    import runpy
+    runpy.run_path(str(ROOT/'src/agent/portable-test.py'))['verify_agent'](tree, qa, env)
+    result = subprocess.run([tree/'MonsterForge.exe'], cwd=ROOT, env=env, timeout=420,
                             creationflags=subprocess.CREATE_NO_WINDOW)
     log = qa/'test.log'
     text = log.read_text('utf-8') if log.exists() else ''
@@ -128,6 +146,33 @@ def pack(target, scratch):
     print(out, digest)
 
 
+@contextmanager
+def temporary_build():
+    # A Chromium child process can briefly hold the test directory after
+    # app.exit(). Python 3.10 TemporaryDirectory may recursively retry WinError
+    # 32 until RecursionError. Retry only our own newly allocated build tree.
+    parent = DIST.resolve(strict=True)
+    scratch = Path(tempfile.mkdtemp(prefix='studio-build-', dir=parent))
+    expected = scratch.resolve(strict=True)
+    if expected != scratch or expected.parent != parent:
+        raise RuntimeError('Unexpected build directory')
+    try:
+        yield scratch
+    finally:
+        for attempt in range(10):
+            if not scratch.exists():
+                break
+            if scratch.resolve(strict=True) != expected or scratch.parent != parent:
+                raise RuntimeError('Build directory changed')
+            try:
+                shutil.rmtree(scratch)
+                break
+            except PermissionError:
+                time.sleep(min(.1 * 2**attempt, 1))
+        else:
+            print(f'Temporary build folder still in use: {scratch}', file=sys.stderr)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache',type=Path, default=DIST/'cache')
@@ -135,8 +180,7 @@ if __name__ == '__main__':
     parser.add_argument('--test-only',action='store_true')
     opt = parser.parse_args()
     DIST.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=DIST,ignore_cleanup_errors=True) as temp:
-        scratch = Path(temp)
+    with temporary_build() as scratch:
         target = scratch/BASE
         stage(target, runtime(opt.cache.resolve()))
         if opt.test or opt.test_only:

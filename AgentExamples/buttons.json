@@ -1,0 +1,15 @@
+{
+  "title": "Кнопки",
+  "sounds": [
+    {
+      "preset": "ui-click",
+      "name": "Нажатие"
+    },
+    {
+      "preset": "ui-release",
+      "name": "Отпускание"
+    }
+  ],
+  "rate": 48000,
+  "bits": 24
+}

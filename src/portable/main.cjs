@@ -65,6 +65,30 @@ function attachFiles(win, dialogs) {
     }catch{e.preventDefault();result("error")}
   });
 
+  // Only the native folder picker can change the workspace in a snippet.
+  // Never write a client configuration or execute a command from this page.
+  const agentConfig=require("./agent/configuration.cjs");
+  const agentWorkspace=require("./agent/workspace.cjs");
+  let agentRoot=agentWorkspace.defaultWorkspace();
+  ipcMain.handle("studio:agent",async(e,action,kind)=>{
+    if(!fromStudio(e)||!["choose","show","copy"].includes(action)||!["codex","claude","cli"].includes(kind)){
+      throw Error("Invalid configuration request")
+    }
+    if(action==="choose"){
+      const choice=await dialogs.folder(win,{
+        title:"Выберите отдельную рабочую папку для ИИ-агента",properties:["openDirectory","createDirectory"]
+      });
+      if(!choice.canceled&&choice.filePaths.length){
+        const selected=agentWorkspace.workspace(choice.filePaths[0]);
+        selected.check();
+        agentRoot=selected.root
+      }
+    }
+    const value=agentConfig.snippets(agentRoot);
+    if(action==="copy")require("electron").clipboard.writeText(value[kind]);
+    return value
+  });
+
   // One directory selection per export. Never accept a destination path from the page.
   let batch=null, timer=null;
   function reset(){

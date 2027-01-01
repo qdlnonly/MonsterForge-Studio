@@ -37,6 +37,7 @@ $('#openSeries').onclick=()=>openSeries();
 $('#openTakes').onclick=()=>openTakes();
 setFormat(wavFormat);
 $('#help').onclick=guide;
+if(window.forgePortable?.agent){$('#agentSetup').hidden=false;$('#agentSetup').onclick=agentSetup}
 $('#effects').onclick=openEffects;
 $('#newVoices').onclick=()=>{family=family===-2?-1:-2;favorites=false;$('#q').value='';drawShelf();$('#shelf').scrollTop=0};
 $('#modal').oncancel=e=>{e.preventDefault();if($('#batchCancel')){$('#batchCancel').click();return}if(rack)finishEffects(false);else if(lab)finishLab(false);else closeModal()};

@@ -4,6 +4,8 @@
 
 [**Скачать для Windows x64**](https://github.com/qdlnonly/MonsterForge-Studio/releases/latest/download/MonsterForge-Studio-Win64.zip) · [**Послушать демо, 16 с**](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Effects/Showcase.wav) · [Руководство](GUIDE.md) · [Сборка и тесты](DEVELOPMENT.md) · [Лицензия](LICENSE)
 
+[**Подключить ИИ-агента через MCP**](AGENT.md) · [Примеры команд JSON](AgentExamples/) · [30 шагов по камню](GUIDE.md#серия-вариантов)
+
 ![Шаг по камню в MonsterForge Studio](docs/movement.png)
 
 ## Источники звука
@@ -22,6 +24,23 @@
 | [Движение](GUIDE.md#движение) · 24 | Смени обувь на досках, задай темп ходьбы или запиши взмах крыла. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Movement.wav) · [Проект](Examples/Sources/Movement.forge) |
 | [Интерфейс](GUIDE.md#интерфейс) · 24 | Начни с короткого щелчка, выбери тон и настрой изгиб. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Interface.wav) · [Проект](Examples/Sources/Interface.forge) |
 | [Атмосферы](GUIDE.md#атмосферы) · 24 | Построй лесной фон, добавь отдельные события и соедини края. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Ambience.wav) · [Проект](Examples/Sources/Ambience.forge) |
+
+## Что изменилось в 2.5.0
+
+Кнопка **ИИ-агент** внизу редактора показывает готовые настройки Codex и Claude Code. Выбери папку, скопируй фрагмент и добавь его в конфигурацию клиента. Программа работает и без подключения ИИ.
+
+> «Сделай три варианта тяжёлой двери. Первый вариант с металлическим звоном, второй с коротким скрипом, третий с глухим стуком. Сравни громкость и сохрани отдельные WAV и общий проект».
+
+Сервер умеет искать источники, объяснять регуляторы, собирать слои, сравнивать варианты и экспортировать проекты. Агент получает измерения и может запросить фрагмент WAV, если клиент поддерживает аудио. В тот же архив входит командная строка для сборки звуков из JSON. Всё выполняется локально на встроенном движке. [Как это работает и что именно получает агент](AGENT.md).
+
+<details>
+<summary>Показать пример подключения Codex</summary>
+
+![Кнопка ИИ-агент и окно настройки с демонстрационными путями](docs/agent.png)
+
+Скопируй настройки из своей копии приложения. На снимке показаны примерные пути.
+
+</details>
 
 ## Что изменилось в 2.4.0
 

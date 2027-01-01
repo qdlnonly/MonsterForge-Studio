@@ -1,0 +1,10 @@
+{
+  "recipe": {
+    "preset": "move-stone"
+  },
+  "variation": {
+    "seed": 217435,
+    "index": 3
+  },
+  "audio": true
+}

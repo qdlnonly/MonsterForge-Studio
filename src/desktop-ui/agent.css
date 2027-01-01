@@ -1,0 +1,21 @@
+footer #agentSetup{gap:5px;font-size:12px;padding:3px 8px;white-space:nowrap;flex-shrink:0}
+dialog.agentDialog{width:min(730px,95vw);max-width:95vw;max-height:95vh;color:#ebf5ef;font-size:14px;line-height:1.45}
+.agentDialog #dialog{padding:21px 24px}
+.agentDialog #dialog .modalhead{margin-bottom:11px}
+.agentIntro,.agentExample{color:#d5e9e3}
+.agentDialog small{color:#b4c9c1;font-size:12.5px;line-height:1.42;display:block}
+.agentPath{display:flex;align-items:center;gap:12px;margin:17px 0 6px}
+.agentPath>div{flex:1;min-width:0}
+#agentFolder{font-size:13px;overflow-wrap:anywhere;color:#a1e5c4;margin-top:3px}
+.agentPath .box,.agentModes button{background:#263b35;border:1px solid #3e574f;color:#d9eae2;white-space:nowrap;padding:0 12px;height:34px}
+.agentPath .box:hover,.agentModes button:hover{background:#36564b;color:#fff}
+.agentModes button[aria-pressed=true]{color:#a7f8d4;border-color:#76ba9f;background:#2c4f43}
+.agentModes{gap:6px;margin:18px 0 11px}
+#agentHow{font-size:13px;color:#cbded7}
+#agentConfig{display:block;width:100%;height:clamp(124px,22vh,215px);background:#101f1b;color:#c0ead8;font:13px/1.53 Consolas,monospace;text-align:left;border:1px solid #46655b;border-radius:8px;resize:vertical;margin:10px 0;padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.agentExample{background:#263831;padding:12px 15px;border-radius:9px;font-size:13px;margin-top:17px}
+.agentExample b{display:block;color:#99e6c0;margin-bottom:3px}
+.agentBottom{gap:12px}
+.agentBottom button{flex-shrink:0}
+@media(max-height:760px){.agentDialog #dialog{padding:15px 20px}.agentPath,.agentModes,.agentExample{margin-top:11px}.agentExample{padding-block:8px}}
+@media(max-width:1130px){footer #agentSetup{font-size:11px;padding-inline:4px}footer #agentSetup svg{display:none}}

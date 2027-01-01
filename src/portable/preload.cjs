@@ -2,6 +2,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 // Fixed commands only. No shell, arbitrary IPC, or filesystem path APIs in the page.
 contextBridge.exposeInMainWorld('forgePortable',{
+ agent:(action,kind)=>ipcRenderer.invoke('studio:agent',action,kind),
  theme:mode=>ipcRenderer.send('studio:theme',mode),
  begin:total=>ipcRenderer.invoke('studio:begin',total),
  write:(index,name,bytes)=>ipcRenderer.invoke('studio:write',index,name,bytes),
