@@ -391,6 +391,11 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
   say('#new');if($('#discard'))say('#discard');
  }
  say('#scenes');say('.sceneListen');test(!dirty(),'scene preview');
+ test($('#findScene').clientWidth>=260,'room to type in scene search');
+ $('#findScene').value='дождь';$('#findScene').oninput();
+ test($$('.sceneList .row:not([hidden])').some(b=>b.textContent.includes('Гроза на чердаке')),'search by layer');
+ $('#sceneFilter').value='machine';$('#sceneFilter').onchange();test(!$('#noScenes').hidden,'filter scenes');
+ $('#findScene').value='';$('#sceneFilter').value='';$('#sceneFilter').onchange();
  say('.sceneAdd');pause(true);
  test(projectSounds().length===2&&doc.layers.length>=3&&dirty()&&audible(pcm),'scene insert');
  say('#undo');test(!dirty()&&doc.layers.length===1,'undo scene');

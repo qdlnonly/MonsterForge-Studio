@@ -4,7 +4,8 @@ const fs=require("node:fs"),path=require("node:path");
 const {ctx,scenes,project,load}=require("./source-harness.cjs");
 const bundles=[
   ["Materials","Материалы",["material"]],
-  ["Machines","Механизмы",["machine"]]
+  ["Machines","Механизмы",["machine"]],
+  ["Elements","Стихии",["element"]]
 ];
 const dir=path.join(__dirname,"../../Examples/Sources");
 fs.mkdirSync(dir,{recursive:true});

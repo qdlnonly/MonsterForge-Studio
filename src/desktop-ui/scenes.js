@@ -16,13 +16,29 @@ function sceneSound(scene){
 }
 function scenePicker(){
  const full=projectSounds().length>=soundLimit;
+ const categories=Array.from(ForgeSources.groups.values()).filter(g=>studioScenes.some(s=>s.group===g.id));
+ const search='<div class="row catalogTools sceneSearch"><label class="row">'+I('search')+
+  '<input id="findScene" type="search" placeholder="Поиск по названию, описанию или слоям" aria-label="Поиск сцены"></label>'+
+  '<select id="sceneFilter" aria-label="Категория сцен"><option value="">Все категории</option>'+
+  categories.map(g=>'<option value="'+g.id+'">'+g.name+'</option>').join('')+'</select></div>';
  modal('Готовые сцены','<p>Послушай пример и добавь его в проект. Каждый слой можно изменить. Текущие звуки сохранятся.</p>'+
- '<div class="sceneList">'+studioScenes.map((scene,i)=>{
+ search+'<div class="sceneList">'+studioScenes.map((scene,i)=>{
   const sound=sceneSound(scene),g=ForgeSources.groups.get(scene.group);
   return '<div class="row"><button class="sceneListen" data-scene="'+i+'">'+badge(g.icon,g.color)+
    '<span><b>'+scene.name+'</b><small>'+scene.hint+'</small></span><small>'+soundDetail(sound)+'</small>'+I('play',16)+'</button>'+
    '<button class="box sceneAdd" '+(full?'disabled':'')+'>'+I('plus',15)+'В проект</button></div>'
- }).join('')+'</div>'+(full?'<p class="warning">В проекте уже 64 звука.</p>':''),'soundDialog sceneDialog');
+ }).join('')+'<p id="noScenes" hidden>Ничего не найдено. Попробуй другое слово или выбери все категории.</p></div>'+(full?'<p class="warning">В проекте уже 64 звука.</p>':''),'soundDialog sceneDialog');
+ const find=$('#findScene'),filter=$('#sceneFilter'),rows=$$('.sceneList .row');
+ const clean=s=>s.toLowerCase().replaceAll('ё','е');
+ const index=studioScenes.map(s=>clean([s.name,s.hint,ForgeSources.groups.get(s.group).name,...s.make().map(layerTitle)].join(' ')));
+ function show(){
+  release();
+  const parts=clean(find.value.trim()).split(/\s+/);
+  rows.forEach((row,i)=>row.hidden=!!(filter.value&&filter.value!==studioScenes[i].group)||!parts.every(part=>index[i].includes(part)));
+  $('#noScenes').hidden=rows.some(el=>!el.hidden);
+  $('.sceneList').scrollTop=0
+ }
+ find.oninput=filter.onchange=show;find.focus();
  $$('.sceneListen').forEach((el,i)=>el.onclick=()=>preview(soundMix(sceneSound(studioScenes[i])),el));
  $$('.sceneAdd').forEach((el,i)=>el.onclick=()=>{
   const sound=sceneSound(studioScenes[i]),list=projectSounds();
@@ -84,5 +100,32 @@ studioScenes.push(
   scenePart('mech-pump',0,4.2,19,{motion:'held',speed:26,pitch:-5}),
   scenePart('mech-blower',0,4.2,32,{motion:'waves',speed:33}),
   scenePart('mat-chatter',0,4.2,21,{speed:38,roughness:37})
+ ]}
+);
+
+studioScenes.push(
+ {group:'element',name:'У костра',hint:'Искры, ровное пламя и деревья на ветру',loop:true,make:()=>[
+  scenePart('env-fire',0,5.4,78,{motion:'held',detail:65,depth:54}),
+  scenePart('env-leaves',0,5.4,19,{motion:'waves',brightness:48,density:37,detail:54}),
+  scenePart('env-torch',0,5.4,24,{motion:'waves',detail:21,pitch:-4,stream:54})
+ ]},
+ {group:'element',name:'Гроза на чердаке',hint:'Дождь по крыше, близкая молния и уходящий раскат',fx:'hall',wet:16,make:()=>[
+  scenePart('env-roof',0,5.7,51,{fo:.43,fi:.17,detail:61,depth:24}),
+  scenePart('env-lightning',.79,3.8,91,{roughness:67}),
+  scenePart('env-distant',1.14,4.52,76,{fo:.59,size:73}),
+  scenePart('env-gale',0,5.7,29,{motion:'swing',fi:.29,fo:.58})
+ ]},
+ {group:'element',name:'Капля в пещере',hint:'Ручей и три капли с разной высотой',fx:'cave',wet:67,make:()=>[
+  scenePart('env-brook',0,3.1,21,{size:52,fi:.2,fo:.3,depth:58}),
+  scenePart('env-drop',.24,.63,89,{size:61}),
+  scenePart('env-drop',.87,.47,66,{pitch:4,size:43,seed:555}),
+  scenePart('env-drop',2.05,.82,80,{size:31,seed:176})
+ ]},
+ {group:'element',name:'Авария в щитке',hint:'Гул, пробой, срабатывание защиты и искры',fx:'tunnel',wet:16,make:()=>[
+  scenePart('env-hum',0,1.3,61,{motion:'push',fo:.08}),
+  scenePart('env-plasma',.32,1,39,{motion:'push',fi:.15,fo:.02}),
+  scenePart('env-short',1.21,.56,99,{power:87,detail:96}),
+  scenePart('mat-cutlery',1.23,.56,51,{shape:'block',size:54,ring:13,pitch:-6}),
+  scenePart('env-spark',1.28,.97,37,{motion:'drop',fo:.48})
  ]}
 );

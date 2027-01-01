@@ -74,7 +74,15 @@ dialog.catalogDialog{color:#edf6f3;width:min(910px,94vw);max-width:94vw;backgrou
 .catalogDialog .primary{background:#9beaca;color:#12372a}
 .catalogDialog .primary:hover:not(:disabled){color:#113325;background:#bdffe2}
 dialog.sceneDialog{max-width:min(750px,92vw)}
-.sceneList{max-height:63vh;padding-right:6px}
+.sceneList{height:min(53vh,535px);padding-right:6px}
+.sceneDialog .sceneSearch select{flex:0 0 202px;width:202px;max-width:38%;height:40px;min-width:170px;background:#1a282b;color:#dcf4ea;border:1px solid #40565a;border-radius:8px;font:inherit;font-size:13px}
+.sceneSearch input{min-width:0}
+.sceneDialog>p{margin-top:0}
+.sceneDialog .sceneListen span:has(b){flex:1}
+.sceneDialog .sceneListen small{line-height:1.45}
+@media(max-height:780px){
+ .sceneDialog .sceneList{height:47vh}
+}
 .sceneList .row{padding-block:6px;border-bottom:1px solid #304347}
 .sceneListen{flex:1;min-width:0;text-align:left;justify-content:flex-start;padding:9px;gap:11px}
 .sceneListen>small{margin-left:auto;flex-shrink:0}

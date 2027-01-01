@@ -86,13 +86,15 @@ async function exercise() {
   await listen("Loop after theme change");
   check(voice?.source===source && source.loop && original===stamp(),"Playback restarted");
   click("#themeToggle");click("#play");click("#loop");
-  click('[data-group="material"]');pause(true);
-  await sleep(110);
-  key("KeyW");await listen("Material worklet");
-  check(stroke?.armed && stroke.layer.source.id==="mat-pipe","Live material unavailable");
-  key("Escape");await sleep(110);
-  click("#undo");pause(true);
-  check(!dirty() && original===stamp(),"Source history changed on cancellation");
+  for(const g of ForgeSources.groups.values()){
+    click('[data-group="'+g.id+'"]');pause(true);
+    await sleep(110);
+    key("KeyW");await listen(g.id+" worklet");
+    check(stroke?.armed && sourceGroup(stroke.layer)===g.id,"Live source unavailable: "+g.id);
+    key("Escape");await sleep(110);
+    click("#undo");pause(true);
+    check(!dirty() && original===stamp(),"Source history changed on cancellation");
+  }
   master.disconnect(analyser);
   pause(true);
 
