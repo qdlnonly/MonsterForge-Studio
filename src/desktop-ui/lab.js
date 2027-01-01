@@ -33,7 +33,8 @@ function labControls(arr){
  }).join('')
 }
 function labValue(k,v){
- const neg=labDesign(k)[4]<0;
+ const spec=labDesign(k),neg=spec[4]<0;
+ if(lab.now.source&&spec[7]!=null)return v+spec[7];
  return (neg&&v>0?'+':'')+v+(neg?' пт':' %')
 }
 function recipeList(){

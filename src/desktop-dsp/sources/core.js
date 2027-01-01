@@ -60,8 +60,8 @@
       if(typeof s[k]!=="string"||!Object.hasOwn(choices,s[k]))throw Error("Invalid source option "+k);
       result[k]=s[k]
     }
-    for(const k of Object.keys(fields(l))){
-      if(!Number.isFinite(s[k])||s[k]<0||s[k]>100)throw Error("Invalid source dial "+k);
+    for(const [k,spec] of Object.entries(fields(l))){
+      if(!Number.isFinite(s[k])||s[k]<(spec[4]??0)||s[k]>(spec[5]??100)||(spec[6]===1&&!Number.isInteger(s[k])))throw Error("Invalid source dial "+k);
       result[k]=s[k];
     }
     if(Object.keys(result).length!==Object.keys(s).length)throw Error("Unexpected source properties");

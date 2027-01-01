@@ -56,3 +56,33 @@ studioScenes.push(
   scenePart('mat-grate',0,3.8,21,{motion:'waves',roughness:31,pitch:-6})
  ]}
 );
+
+studioScenes.push(
+ {group:'machine',name:'Дверь шлюза',hint:'Замок, ход электропривода, тормоз и фиксатор',fx:'tunnel',wet:23,make:()=>[
+  scenePart('mech-airlock',0,.52,70,{fo:.1,size:53}),
+  scenePart('mech-servo',.22,1.31,55,{pitch:-4,fi:.07,fo:.11,flywheel:34,parts:12}),
+  scenePart('mech-winch',.26,1.24,27,{motion:'swing',fi:.09,fo:.14,size:49}),
+  scenePart('mat-grate',.37,1.04,42,{fi:.12,fo:.13,size:59,hardness:31}),
+  scenePart('mat-plate',1.45,.76,75,{ring:20,size:79,roughness:51,pitch:-2}),
+  scenePart('mech-ratchet',1.52,.23,37,{fo:.05})
+ ]},
+ {group:'machine',name:'С нуля до отсечки',hint:'Мотор V8, зацепление шестерён и поток воздуха',make:()=>[
+  scenePart('mech-v8',0,3.8,87,{fo:.14}),
+  scenePart('mech-winch',.18,3.62,13,{motion:'push',fi:.16,fo:.22,parts:19,drive:19}),
+  scenePart('mech-jet',.26,3.54,17,{motion:'push',size:44,drive:27,fi:.22,fo:.17,speed:45}),
+  scenePart('mech-airlock',2.22,.42,26,{fo:.19})
+ ]},
+ {group:'machine',name:'Пост охраны',hint:'Поворот головы, две остановки и защёлка робота',fx:'robot',wet:12,make:()=>[
+  scenePart('mech-stepper',0,1.37,57,{motion:'pulse',speed:43,parts:9,fi:.026,fo:.06}),
+  scenePart('mech-servo',.06,1.01,49,{pitch:-5,fo:.11,fi:.05}),
+  scenePart('mech-ratchet',.55,.24,32,{speed:21,fo:.05}),
+  scenePart('mech-airlock',1.21,.41,47,{fo:.09}),
+  scenePart('mat-box',1.34,.31,51,{size:35,ring:23})
+ ]},
+ {group:'machine',name:'Машинное отделение',hint:'Зацикленный дизель, насос и вытяжка',loop:true,fx:'hall',wet:16,make:()=>[
+  scenePart('mech-diesel',0,4.2,45,{motion:'held',speed:33,load:23}),
+  scenePart('mech-pump',0,4.2,19,{motion:'held',speed:26,pitch:-5}),
+  scenePart('mech-blower',0,4.2,32,{motion:'waves',speed:33}),
+  scenePart('mat-chatter',0,4.2,21,{speed:38,roughness:37})
+ ]}
+);

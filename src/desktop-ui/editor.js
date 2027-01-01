@@ -64,7 +64,7 @@ function rangeStyle(r){r.style.setProperty('--progress',((+r.value-r.min)/Math.m
 function knobSpec(k,l=active()){
  const field=l.source&&sourceControl(l,k);
  if(!field)return props[k];
- return [field[0],field[1],field[2],props[k]?.[3]||'',field[3],field[4],field[5],props[k]?.[7],props[k]?.[8]]
+ return [field[0],field[1],field[2],props[k]?.[3]||'',field[3],field[4],field[5],field[6]??props[k]?.[7],field[7]??props[k]?.[8]]
 }
 function unit(k,v){let a=knobSpec(k);return fmt(v,a[7]&&a[7]<1?2:0)+(a[8]??' %')}
 function bound(k,l){return k==='fi'?l.duration-l.fo:k==='fo'?l.duration-l.fi:knobSpec(k,l)[6]??100}

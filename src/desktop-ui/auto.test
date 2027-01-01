@@ -376,7 +376,14 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
   const before=stamp(),duration=active().duration;
   knob(sourceMain(active())[0],29);pause(true);
   test(active().duration===duration,family.id+' primary knob preserves time');
-  say('#openLab');say('#surprise');say('#applyLab');pause(true);
+  say('#openLab');
+  if(family.id==='machine'){
+    const dial=$('#labBody [data-field=parts] input');
+    test(dial.max==='12'&&dial.min==='1'&&!dial.parentNode.querySelector('output').textContent.includes('%'),'cylinder limits');
+    dial.value=4;dial.oninput();dial.onchange();
+    test(lab.now.source.parts===4,'cylinder number')
+  }
+  say('#surprise');say('#applyLab');pause(true);
   test(stamp()!==before&&audible(pcm),family.id+' lab');
   say('#steer');test($('#modal').open,family.id+' help');say('#dismiss');
   say('#seam');pause(true);test(doc.seam&&audible(pcm),family.id+' loop');say('#seam');pause(true);

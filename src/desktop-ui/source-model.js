@@ -90,7 +90,8 @@ function variantTone(t,amounts,seed){
  for(const [k,d] of Object.entries(amounts)){
    if(!Number.isFinite(layerField(x,k)))continue;
    const val=layerField(x,k)+d;
-   setLayerField(x,k,k==='pitch'?clamp(val,-24,24):clamp(val,0,100))
+   const spec=sourceControl(x,k);
+   setLayerField(x,k,clamp(spec?.[6]===1?Math.round(val):val,spec?.[4]??0,spec?.[5]??100))
  }
  if(seed)x.seed=1+Math.abs(seed%999999);
  return x
@@ -99,7 +100,7 @@ function randomSource(t,seed){
  const deltas={};
  const rnd=ForgeSources.util.random(seed);
  for(const k of ['size','roughness','power','pitch',...Object.keys(ForgeSources.fields(t))])
-  deltas[k]=Math.round((rnd()-.5)*(k==='pitch'?13:k==='power'?29:55));
+  deltas[k]=Math.round((rnd()-.5)*(k==='pitch'?13:k==='power'?29:sourceControl(t,k)?.[6]===1?6:55));
  return variantTone(t,deltas,seed)
 }
 function sourceChoices(l){

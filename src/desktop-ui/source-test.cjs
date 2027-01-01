@@ -45,12 +45,13 @@ function testSource(item){
   check(fragment,id+" live",true);
   for(const high of [false,true]){
     const v=high?100:0,w={...l,source:{...l.source},duration:.24,size:v,roughness:v,power:v,pitch:high?24:-24,bend:Array(9).fill(high?12:-12)};
-    for(const k of Object.keys(F.fields(l)))w.source[k]=v;
+    for(const [k,field] of Object.entries(F.fields(l)))w.source[k]=high?field[5]??100:field[4]??0;
     check(F.render(w,100),id+" extreme",true)
   }
   for(const k of ["size","power","roughness","pitch",...Object.keys(F.fields(l))]){
     assert.ok(ctx.sourceControl(l,k)?.[3],id+" hint "+k);
-    const v=layerField(l,k)>50?8:92;
+    const spec=ctx.sourceControl(l,k);
+    const v=spec[6]===1?(layerField(l,k)===spec[5]?spec[4]:spec[5]):layerField(l,k)>50?8:92;
     const w=structuredClone(l);
     setLayerField(w,k,k==="pitch"?5:v);
     const b=F.render(w);
@@ -82,6 +83,22 @@ for(const g of groups){
     const p=structuredClone(doc);
     mutate(p.project.sounds[0].layers[0].source);
     assert.throws(()=>ctx.checkProject(p));
+  }
+  const first=sourceLayer(g.items[0].id);
+  for(const [k,spec] of Object.entries(F.fields(first))){
+    if(spec[6]!==1)continue;
+    for(const n of [spec[4]-1,spec[5]+1,spec[4]+.5]){
+      const p=structuredClone(doc);
+      p.project.sounds[0].layers[0].source[k]=n;
+      assert.throws(()=>ctx.checkProject(p));
+    }
+  }
+  for(const item of g.items){
+    const l=sourceLayer(item.id);
+    for(const seed of [1,72145,123456]){
+      const t=ctx.randomSource(l,seed);
+      assert.deepEqual(F.validate(t.source),structuredClone(t.source))
+    }
   }
   const legacy=structuredClone(doc);legacy.version=7;
   assert.throws(()=>ctx.checkProject(legacy));

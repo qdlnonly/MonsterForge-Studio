@@ -1,5 +1,11 @@
 // Source tabs, quick picks and the searchable, non-destructive catalogue.
 Object.assign(glyphs,{
+ gear:'M10 3V1h4v2l4 2 2-1 2 4-2 2v4l2 2-2 4-2-1-4 2v2h-4v-2l-4-2-2 1-2-4 2-2v-4L2 8l2-4 2 1zM8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0',
+ motor:'M6 4h12v14H6zM9 4V2h6v2m-5 14v4m4-4v4M9 8v6m6-6v6M3 9v5m18-5v5',
+ rotor:'M10 12C-1 10 5 1 7 3l5 7m0 0c2-11 11-5 9-3l-7 5m0 0c11 2 5 11 3 9l-5-7m0 0C10 25 1 19 3 17l7-5m0 0a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
+ engine:'M6 8h2l2-3h6l2 3h2v10h-9l-3-3H5V8zm-4 2v4m0-2h3m8-7V2m-3 0h6m6 8v6m-7-8-4 5h4l-2 3',
+ turbine:'M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0M12 9l4-6m-2 7 7-1m-6 3 6 4m-9-1-4 6m2-7-7 1m6-3L3 8m7 2L8 3m6 11 2 7',
+ piston:'M5 3h14v8H5zM5 6h14m-9 5v5m4-5v5M9 19a3 3 0 1 1 6 0 3 3 0 1 1-6 0M2 2v13m20-13v13',
  tube:'M4 13 14 3a5 5 0 0 1 7 7L11 20M3 16a5 5 0 1 1 10 0 5 5 0 1 1-10 0M6 16a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
  plate:'M2 9 14 4l8 6-12 5zM2 13l8 6 12-5M10 15v4',
  bell:'M10 5V3h4v2M5 15c2-1 0-10 7-10s5 9 7 10l2 3H3zM10 21h4',
@@ -17,7 +23,8 @@ Object.assign(glyphs,{
  arrow:'M5 12h14m-6-6 6 6-6 6',
 });
 const voices={id:'creature',name:'Существа',icon:'paw',color:'#82d6b1'};
-const sourceGroups=[voices,...ForgeSources.groups.values()];
+const sourceOrder=['material','machine','element','magic','scifi','impact','movement','interface','ambience'];
+const sourceGroups=[voices,...Array.from(ForgeSources.groups.values()).sort((a,b)=>sourceOrder.indexOf(a.id)-sourceOrder.indexOf(b.id))];
 const sourceIndex=names.map((title,i)=>({id:'voice-'+i,title,tag:traits[i],group:'creature',p:i,search:families[i>>2]}))
  .concat([...ForgeSources.bank.values()]);
 const lastPreset=new Map();
