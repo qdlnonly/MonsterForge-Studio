@@ -6,6 +6,7 @@
   const clamp = (x, lo=0, hi=1) => max(lo, min(hi, x));
   const num = (x, d) => Number.isFinite(x) ? x : d;
   const copy = x => typeof structuredClone === "function" ? structuredClone(x) : JSON.parse(JSON.stringify(x));
+  const minDuration = l => l.source ? layerMinimum(l) : .2;
   const nine = f => Array.from({length:9}, (_,i) => f(i / 8));
   const smooth = x => x * x * (3 - 2*x);
   const lerp = (a,b,t) => a + (b-a)*t;
@@ -151,11 +152,11 @@
     // Respect both duration limits even on mixed 0.2 s / 6 s projects.
     const quantize = t => round(24000*t)/24000;
     let change = (.052 + .124*Math.abs(pace)) * (pace<0 ? -1 : 1);
-    if (layers.every(l=>l.duration<=.2)) change=Math.abs(change);
+    if (layers.every(l=>l.duration<=minDuration(l))) change=Math.abs(change);
     if (layers.every(l=>l.duration>=6)) change=-Math.abs(change);
     const rate = 1+depth*change;
     for (const l of layers) {
-      const duration = clamp(quantize(l.duration*rate),.2,6);
+      const duration = clamp(quantize(l.duration*rate),minDuration(l),6);
       const ratio = duration/l.duration;
       l.offset = clamp(quantize(l.offset*rate),0,12);
       l.fi = min(duration,quantize(l.fi*ratio));

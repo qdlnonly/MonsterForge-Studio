@@ -4,7 +4,7 @@ const sourceGroup=l=>l.source?ForgeSources.group(l).id:'creature';
 function layerTitle(l){
  if(!l.source)return names[l.preset];
  const item=ForgeSources.preset(l),g=ForgeSources.group(l);
- const modified=Object.keys(g.options||{}).some(k=>l.source[k]!==item.params[k]);
+ const modified=Object.keys(ForgeSources.options(l)).some(k=>l.source[k]!==item.params[k]);
  return modified&&g.title?g.title(l):item.title
 }
 const sourceId=l=>l.source?.id||'voice-'+l.preset;
@@ -16,7 +16,7 @@ function motionId(l){
 function performanceName(l){
  if(l.live&&l.drawn)return 'Свой жест';
  if(!l.source)return actions[l.action];
- if(l.source.mode)return ForgeSources.group(l).options.mode[l.source.mode];
+ if(l.source.mode)return ForgeSources.options(l).mode[l.source.mode];
  return ForgeSources.paths[motionId(l)]?.[0]||'Свой жест'
 }
 function sourceLayer(id){
@@ -34,7 +34,7 @@ function replaceSource(l,id,keepTiming=false){
  // Keep authored timing, gesture, imported takes, layer edits and curves.
  // An untouched single layer can adopt the new preset's natural duration.
  const lengthFree=!keepTiming&&!l.drawn&&!l.fi&&!l.fo&&!l.offset&&Math.abs(l.duration-presetDuration(l))<.00001;
- if(!lengthFree)next.duration=l.duration;
+ if(!lengthFree)next.duration=Math.max(layerMinimum(next),l.duration);
  for(const k of ['fi','fo','bi','bo','offset','level','cycleShape','cycleEdits','amp','bend'])next[k]=copy(l[k]);
  if(l.drawn){next.path=copy(l.path);next.drawn=true}
  if(l.mix||takes.has(l.recording)){

@@ -31,6 +31,26 @@ const check=(x,name,silent=false)=>{
 };
 const stamp=p=>JSON.stringify(p);
 const expectSame=(a,b,id)=>assert.ok(identical(a,b),"Non-deterministic PCM: "+id);
+if(!filter||filter==="interface"){
+  const short=sourceLayer("ui-hover");
+  ctx.duration(short,.01);assert.equal(short.duration,.05);
+  for(const seam of [true,false])for(const field of [0,60,100]){
+    const shot=sound({...short,mix:field,recording:"bison"},"Щелчок",seam);
+    const doc=project("50 мс",[shot]);
+    check(soundMix(shot),"50 ms");
+    const wav=Buffer.from(soundBytes(load(doc)[0],3));
+    assert.equal(wav.readUInt32LE(40),2400*3);
+    assert.equal(wav.includes("smpl"),seam);
+    doc.project.sounds[0].layers[0].duration=.04;
+    assert.throws(()=>ctx.checkProject(doc));
+  }
+  for(const key of ["timing","gesture"]){
+    const dest=sound(structuredClone(human));
+    copyInto(dest,sound(short),short,key,short.path);
+    assert.equal(dest.layers[0].duration,.2);
+    project("Перенос",[dest])
+  }
+}
 function testSource(item){
   const id=item.id,l=sourceLayer(id),start=stamp(l);
   assert.deepEqual(F.validate(l.source),l.source);
@@ -128,11 +148,11 @@ for(const g of groups){
     const dest=sound(structuredClone(to)),old=dest.layers[0],before=stamp(old.path),length=old.duration;
     copyInto(dest,sound(other),other,"voice");
     assert.equal(stamp(old.path),before);
-    assert.equal(old.duration,length);
+    assert.equal(old.duration,Math.max(ctx.layerMinimum(old),length));
     assert.equal(old.source?.id,other.source?.id);
     project("Перенос",[dest]);
     const drawn=replaceSource({...to,drawn:true},other.source?.id||"voice-10");
-    assert.equal(stamp(drawn.path),stamp(to.path));assert.equal(drawn.duration,to.duration);
+    assert.equal(stamp(drawn.path),stamp(to.path));assert.equal(drawn.duration,Math.max(ctx.layerMinimum(drawn),to.duration));
   }
   const db=v=>(20*Math.log10(v)).toFixed(1);
   console.log("PASS",g.id,g.items.length,"sources, RMS",db(Math.min(...levels)),"to",db(Math.max(...levels)),"dBFS")

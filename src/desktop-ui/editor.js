@@ -50,7 +50,7 @@ const props={
  air:['Воздух','Плотнее','Больше шума','breath','Шум выдыхаемого воздуха.'],
  vibrato:['Дрожание','Ровнее','Неустойчивее','','Колебания голоса внутри фразы.'],
  tension:['Напряжение','Свободнее','Напряжённее','','Напряжение голосовых связок.'],
- pitch:['Высота','Ниже','Выше','','Сдвиг синтеза и записи в полутонах.',-24,24,1,' пт'],
+ pitch:['Высота','Ниже','Выше','','Сдвиг синтеза и записи в полутонах.',-24,24,.01,' пт'],
  formant:['Форманты','Темнее','Светлее','','Сдвиг резонансов в полутонах.',-12,12,1,' пт'],
  grain:['Зерно','Слитнее','Дробнее','','Нарезка и рассеивание фрагментов записи.'],
  level:['Уровень слоя','Тише','Громче','sound','Меняет уровень в миксе.',0,150],
@@ -62,11 +62,14 @@ const props={
 };
 function rangeStyle(r){r.style.setProperty('--progress',((+r.value-r.min)/Math.max(.0001,r.max-r.min)*100)+'%')}
 function knobSpec(k,l=active()){
+ if(k==='duration'&&layerMinimum(l)<.2){
+  const spec=props.duration.slice();spec[1]='0,05 с';spec[5]=layerMinimum(l);return spec
+ }
  const field=l.source&&sourceControl(l,k);
  if(!field)return props[k];
  return [field[0],field[1],field[2],props[k]?.[3]||'',field[3],field[4],field[5],field[6]??props[k]?.[7],field[7]??props[k]?.[8]]
 }
-function unit(k,v){let a=knobSpec(k);return fmt(v,a[7]&&a[7]<1?2:0)+(a[8]??' %')}
+function unit(k,v){let a=knobSpec(k);return fmt(v,k==='duration'&&v<.2?3:(a[7]&&a[7]<1||!Number.isInteger(v))?2:0)+(a[8]??' %')}
 function bound(k,l){return k==='fi'?l.duration-l.fo:k==='fo'?l.duration-l.fi:knobSpec(k,l)[6]??100}
 function knobs(keys){let l=active();return keys.map(k=>{
  let [name,low,high,icon,hint,min=0,max=100,step=1]=knobSpec(k,l);
@@ -74,6 +77,7 @@ function knobs(keys){let l=active();return keys.map(k=>{
  return '<div class="knob '+(disabled?'muted':'')+'" data-key="'+k+'" title="'+hint+'"><div class="label">'+(icon?I(icon,17):'')+name+'<button class="numeric" title="Ввести точное значение" '+(disabled?'disabled':'')+'>'+unit(k,layerField(l,k))+'</button></div><input aria-label="'+name+'" type="range" min="'+min+'" max="'+bound(k,l)+'" step="'+step+'" value="'+layerField(l,k)+'" '+(disabled?'disabled':'')+'><div class="ends"><span>'+low+'</span><span>'+high+'</span></div></div>'
 }).join('')}
 function duration(l,n){
+ n=clamp(n,layerMinimum(l),6);
  let span=l.fi+l.fo;if(span>n){l.fi=Math.floor(n*100*l.fi/span)/100;l.fo=Math.floor((n-l.fi)*100+.001)/100}
  l.duration=n
 }

@@ -1,5 +1,21 @@
 // Source tabs, quick picks and the searchable, non-destructive catalogue.
 Object.assign(glyphs,{
+ foot:'M4 13c1-3-3-6 0-10 2-2 5-1 6 2l-1 8zM4 16h5v2c-1 3-5 2-5 0zm11 0c1-3-2-5-1-8 1-3 5-4 6 0 2 3-1 6 0 8zm0 3h5c0 4-5 4-5 0',
+ chain:'M14 9a5 5 0 0 1 0 7l-4 4a5 5 0 0 1-7-7l2-2m5 4a5 5 0 0 1 0-7l4-4a5 5 0 1 1 7 7l-2 2M8 16l8-8',
+ cloth:'M3 6l6-3 12 3-3 15-12-2-3-13 9 2 9-2M9 3l3 5-2 11M5 15l13 2',
+ button:'M3 7l8-4 10 4v9l-10 5-8-5zM3 7l8 5 10-5m-10 5v9M4 12l7 5 10-5',
+ pop:'M3 14a7 7 0 1 0 14 0 7 7 0 1 0-14 0m3-1a4 4 0 0 1 4-3m5-6a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ notify:'M4 17c3-4 1-9 4-12 2-2 6-2 8 0 3 3 1 8 4 12zM10 20q2 3 4 0M12 2v1',
+ swipe:'M5 5h10M2 12h19l-5-5m5 5-5 5M5 19h8',
+ pixel:'M3 8h4V4h10v4h4v11h-5v-3H8v3H3zM7 10v2m10-2v2',
+ glassui:'M3 8l5-5h8l5 5-9 13zM3 8h18M8 3l4 18 4-18',
+ roomtone:'M3 3h18v18H3zM3 3l5 6h8l5-6M3 21l5-6h8l5 6M8 9v6m8-6v6',
+ wilds:'M10 2 4 10h3l-5 7h15l-5-7h4zM10 17v5m6-14 2-3 4 8h-3l3 5h-3m-1 1v2',
+ lagoon:'M4 12a8 8 0 0 1 16 0M2 12h20M2 17c4-5 7 4 12 0 3-3 5 1 8 0M6 21h9',
+ district:'M3 21V8h6v13m0 0V3h8v18m0 0V9h4v12M2 21h20M12 7h2m-2 4h2m-2 4h2M6 12v4',
+ factory:'M3 21V11l6-4v4l6-4v4h6v10zM16 11l1-8h3l1 8M6 15h1m4 0h1m4 0h1',
+ planet:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M4 12c-10 12 27-1 17-5M9 8h2',
+
  cast:'M11 3c0 5 3 8 8 8-5 0-8 3-8 9 0-6-3-9-9-9 6 0 9-3 9-8Zm7-2v5m-2-2h5m-2 12v6m-3-3h6',
  ice:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3m0 16-3-3-3 3M5 5l1 4-4 1m17 9-1-4 4-1M2 14l4 1-1 4M19 5l-1 4 4 1',
  aura:'M3 15c2 5 16 6 18 0C18 8 15 5 12 2 9 5 5 8 3 15Zm3 1c2-3 5-5 7-5 2 0 4 2 5 5M3 20h18',
@@ -129,8 +145,8 @@ function drawSourceHero(l){
 }
 function drawSourceActions(l){
  const g=ForgeSources.group(l),a=$('#actions');
- if(g.options?.mode&&page!=='motion'){
-  a.innerHTML=Object.entries(g.options.mode).map(([k,name])=>'<button data-mode="'+k+'" title="'+name+'" class="'+(l.source.mode===k?'on':'')+'">'+I(g.modeIcons?.[k]||k,16)+name+'</button>').join('');
+ if(ForgeSources.options(l).mode&&page!=='motion'){
+  a.innerHTML=Object.entries(ForgeSources.options(l).mode).map(([k,name])=>'<button data-mode="'+k+'" title="'+name+'" class="'+(l.source.mode===k?'on':'')+'">'+I(g.modeIcons?.[k]||k,16)+name+'</button>').join('');
   for(const b of a.querySelectorAll('button'))b.onclick=()=>{
    if(l.source.mode===b.dataset.mode){syncSound(true);return}
    edit(o=>{setLayerField(o,'mode',b.dataset.mode);o.mute=false},true)
@@ -146,7 +162,7 @@ function drawSourceActions(l){
 }
 function sourceOptionMarkup(l,full=false){
  const g=ForgeSources.group(l);
- const opts=Object.entries(g.options||{}).filter(([k])=>k!=='mode'||full);
+ const opts=Object.entries(ForgeSources.options(l)).filter(([k])=>k!=='mode'||full);
  if(!opts.length)return '';
  return '<div class="sourceOptions">'+opts.map(([k,a])=>'<label>'+g.optionLabels[k]+'<select aria-label="'+g.optionLabels[k]+'" title="'+g.optionLabels[k]+'" data-config="'+k+'">'+Object.entries(a).map(([v,n])=>'<option value="'+v+'" '+(l.source[k]===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div>'
 }
@@ -196,7 +212,7 @@ function openCatalog(add=false,filter='all'){
   const entries=sourceIndex.filter(item=>{
    if(starred&&!sourceStarred(item))return false;
    const group=sourceGroups.find(g=>g.id===item.group);
-   const options=Object.entries(group.options||{}).map(([k,v])=>v[item.params[k]]);
+   const options=Object.entries(item.group==="creature"?{}:ForgeSources.options({source:{id:item.id,...item.params}})).map(([k,v])=>v[item.params[k]]);
    const text=normalize([item.title,item.tag,item.search,group.name,group.search,...options].join(' '));
    return words.every(w=>text.includes(w))
   });

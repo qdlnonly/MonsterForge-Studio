@@ -401,4 +401,49 @@ let peak=0;for(let v of pcm)peak=Math.max(peak,Math.abs(v));test(peak<.98,'ceili
  say('#undo');test(!dirty()&&doc.layers.length===1,'undo scene');
  pause(true)
 }
+{
+ selectSource('ui-hover');pause(true);
+ knob('duration',.05);pause(true);
+ test(active().duration===.05&&pcm.length===1200,'50 ms button');
+ test(+$('.trackline').dataset.scale===.5,'compact timeline for short UI sounds');
+ $('#seam').click();pause(true);
+ test(pcm.length===1200&&audible(pcm),'short cycle');
+ $('#openSeries').click();
+ test(!$('.seriesDial[data-dial=duration]')&&!!$('.seriesPlay'),'seam time fixed in series');
+ $('#dismiss').click();$('#new').click();if($('#discard'))$('#discard').click();
+ selectSource('move-stone');pause(true);
+ const seriesBefore=stamp();
+ $('#openSeries').click();
+ const files=()=>$$('.seriesRow b').map(b=>b.textContent);
+ const descriptions=()=>$$('.seriesRow small').map(b=>b.textContent).join();
+ test(files().length===30&&files()[0]==='step_stone_01.wav'&&files().at(-1)==='step_stone_30.wav','30 steps by default');
+ $('#seriesSeed').value='217435';$('#seriesSeed').onchange();
+ const codes=descriptions();
+ $('[data-dial=power] input').click();
+ test(!descriptions().includes('сила')&&$('[data-dial=power] [type=range]').disabled,'power lock');
+ $('[data-dial=power] input').click();
+ test(codes===descriptions(),'same variation when unlocked');
+ $('.seriesPlay').click();$('#seriesOriginal').click();
+ $('#seriesAll').click();test($('#exportSeries').disabled&&$('#addSeries').disabled,'series none');
+ $$('#seriesList input')[3].click();$$('#seriesList input')[6].click();
+ $('#exportSeries').click();
+ test($$('.batchCheck').length===2&&$('.soundRow label span').title==='step_stone_04.wav','skip unselected numbers');
+ $('#batchCancel').click();
+ test(descriptions()===codes&&$$('#seriesList input:checked').length===2&&$('#seriesSeed').value==='217435','restore variations');
+ $('#addSeries').click();pause(true);
+ test(projectSounds().length===3&&doc.soundName==='step_stone_04','series as editable project');
+ $('#undo').click();pause(true);test(stamp()===seriesBefore,'undo entire series');
+ $('#openSeries').click();
+ $('#seriesSeed').value='217435';$('#seriesSeed').onchange();
+ $('#exportSeries').click();
+ test($$('.batchCheck').length===30,'all series numbers');
+ if(window.forgePortable){
+  const done=new Promise(resolve=>window.addEventListener('forge-wavs',e=>resolve(e.detail),{once:true}));
+  $('#batchStart').click();
+  const result=await Promise.race([done,wait(60000)]);
+  test(result?.status==='saved'&&result.count===30&&!batchBusy,'30 real step WAV files')
+ }else{$('#batchCancel').click();$('#dismiss').click()}
+ test(stamp()===seriesBefore,'series leaves source intact');
+ $('#new').click();if($('#discard'))$('#discard').click()
+}
 pause(true);document.title='DONE '+tests+' PCM '+pcm.length+' ctx '+ctx.state

@@ -50,6 +50,8 @@ function atPath(path,t){
  let a=path[i-1],b=path[i],x=clamp((t-a[0])/(b[0]-a[0]),0,1);
  return [a[1]+(b[1]-a[1])*x,a[2]+(b[2]-a[2])*x]
 }
+// Interface contacts can be much shorter than an articulated voice.
+function layerMinimum(l){return l.source?.id.startsWith('ui-') ? .05 : .2}
 function fresh(p=0,action="growl"){let base={...standard(p),mix:0};return {...base,action,live:true,steady:true,drawn:false,cycleShape:"gesture",cycleEdits:{},path:templatePath(action),duration:defaultTime[action],offset:0,level:100,mute:false,fi:0,fo:0,bi:1,bo:1,origin:base,basis:base,batch:0}}
 // The editor works on one sound. Inactive sounds are immutable snapshots,
 // shared by history entries. Imported PCM is stored once in the project.

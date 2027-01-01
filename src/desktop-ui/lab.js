@@ -29,11 +29,12 @@ function labDesign(k){return lab.now.source?sourceControl(lab.now,k):designContr
 function labControls(arr){
  return arr.map(k=>{
   const [name,left,right,hint,lo=0,hi=100]=labDesign(k);
-  return '<label class="dial" data-field="'+k+'" title="'+hint+'"><span class="row"><b>'+name+'</b><span class="spacer"></span><output></output></span><input aria-label="'+name+'" type="range" min="'+lo+'" max="'+hi+'" step="1"><span class="ends"><span>'+left+'</span><span>'+right+'</span></span></label>'
+  return '<label class="dial" data-field="'+k+'" title="'+hint+'"><span class="row"><b>'+name+'</b><span class="spacer"></span><output></output></span><input aria-label="'+name+'" type="range" min="'+lo+'" max="'+hi+'" step="'+(k==='pitch'?.01:1)+'"><span class="ends"><span>'+left+'</span><span>'+right+'</span></span></label>'
  }).join('')
 }
 function labValue(k,v){
  const spec=labDesign(k),neg=spec[4]<0;
+ if(!Number.isInteger(v))v=+v.toFixed(2);
  if(lab.now.source&&spec[7]!=null)return v+spec[7];
  return (neg&&v>0?'+':'')+v+(neg?' пт':' %')
 }

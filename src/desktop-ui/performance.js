@@ -116,8 +116,8 @@ function endStroke(cancel=false){
   setTimeout(()=>{if(!stroke){sendLive(['stop']);liveNode.disconnect()}},35)
  }
  pad.classList.remove('taking');$('#instrument').classList.remove('recording');$('#meter').style.width='0';$('#readout').textContent='';
- if(cancel||s.layer!==active()||t<.12){drawPerformance();if(s.resume)start();if(!cancel)notify('Удерживай кнопку мыши и веди по полю, чтобы записать жест');return}
- let len=clamp(Math.round(t*100)/100,.2,6);
+ if(cancel||s.layer!==active()||t<Math.min(.12,layerMinimum(s.layer))){drawPerformance();if(s.resume)start();if(!cancel)notify('Удерживай кнопку мыши и веди по полю, чтобы записать жест');return}
+ let len=clamp(Math.round(t*100)/100,layerMinimum(s.layer),6);
  const rows=s.rows.filter(row=>row[0]<t-.004).map(([time,p,m])=>[time/t,p,m]);
  rows.push([1,...s.x]);
  edit(l=>{l.cycleShape='gesture';l.path=simplifyPath(rows);l.drawn=true;l.mute=false;duration(l,len)},s.resume||looping);

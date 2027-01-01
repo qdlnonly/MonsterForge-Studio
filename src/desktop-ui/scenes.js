@@ -186,3 +186,55 @@ studioScenes.push(
   scenePart('mat-brick',1.28,1.23,33,{speed:28,fo:.31})
  ]}
 );
+
+studioScenes.push(
+ {group:'movement',name:'Бег по мосту',hint:'Шаги по доскам, лязг брони и взмах плаща',fx:'hall',wet:12,make:()=>[
+  scenePart('move-wood',0,2.77,84,{mode:'run',speed:52,transfer:34,fo:.18}),
+  scenePart('move-armor',.08,1.58,28,{motion:'pulse',fi:.04,fo:.17}),
+  scenePart('move-chain',1.48,1.35,22,{motion:'pair',pitch:-3,fo:.19}),
+  scenePart('move-cloak',2.18,1.03,39,{pitch:-4,fo:.13})
+ ]},
+ {group:'movement',name:'Следы в снегу',hint:'Три отдельных шага, шорох ткани и вьюга',make:()=>[
+  scenePart('move-snow',.16,.71,86,{contact:32}),
+  scenePart('move-snow',.81,.76,94,{contact:61,seed:201587,pitch:-1}),
+  scenePart('move-snow',1.59,.88,81,{contact:43,seed:430980,speed:41}),
+  scenePart('move-silk',.42,1.41,19,{motion:'waves',fi:.05,fo:.23}),
+  scenePart('env-blizzard',0,2.76,25,{motion:'held',fi:.13,fo:.4})
+ ]},
+ {group:'movement',name:'Взлёт хищника',hint:'Лапа, два взмаха крыльев и уходящий крик',fx:'cave',wet:26,make:()=>[
+  scenePart('move-beast',0,.67,73,{size:67,fo:.13}),
+  scenePart('move-wing',.04,1.21,86,{size:69,speed:43}),
+  scenePart('move-wing',.9,1.39,59,{pitch:-3,seed:29301,fo:.19}),
+  scenePart('voice-7',.36,2.1,42,{fi:.13,fo:.83,pitch:6,steady:false})
+ ]},
+ {group:'interface',name:'Панель инвентаря',hint:'Кнопка, раскрытие и лёгкий стеклянный акцент',make:()=>[
+  scenePart('ui-click',0,.08,82),
+  scenePart('ui-open',.013,.32,58,{hiss:38}),
+  scenePart('ui-tick',.16,.23,55,{pitch:-4})
+ ]},
+ {group:'interface',name:'Предмет получен',hint:'Упругий отклик и рассыпающийся звон',fx:'shimmer',wet:13,make:()=>[
+  scenePart('ui-pop',0,.26,58,{pitch:-5}),
+  scenePart('ui-award',.078,.87,72,{spring:27}),
+  scenePart('arcane-sparkle',.12,.78,15,{fi:.09,fo:.27,pitch:5})
+ ]},
+ {group:'interface',name:'Нет доступа',hint:'Механический отказ и короткий цифровой сигнал',make:()=>[
+  scenePart('ui-toggle',0,.14,61,{pitch:-6}),
+  scenePart('ui-error',.04,.36,73,{pitch:-2}),
+  scenePart('ui-deny',.16,.23,33,{glide:11,pitch:3})
+ ]},
+ {group:'ambience',name:'Ночной ручей',hint:'Сверчки, вода и шорох листвы в петле',loop:true,make:()=>[
+  scenePart('amb-night',0,6,82,{near:79,activity:72}),
+  scenePart('env-brook',0,6,24,{motion:'held',pitch:-3}),
+  scenePart('env-leaves',0,6,13,{motion:'waves',pitch:-2})
+ ]},
+ {group:'ambience',name:'В заброшенной шахте',hint:'Пространство, капли и отдалённый скрип',loop:true,fx:'cave',wet:31,make:()=>[
+  scenePart('amb-vault',0,5.7,79,{activity:56,detail:69}),
+  scenePart('amb-hold',0,5.7,33,{airbed:14,rumble:56,detail:72,pitch:4}),
+  scenePart('mat-creak',2.58,1.3,15,{pitch:-5,fi:.17,fo:.43})
+ ]},
+ {group:'ambience',name:'Город сквозь дождь',hint:'Мокрая дорога, далёкий поезд и дождь по крыше',loop:true,make:()=>[
+  scenePart('amb-road',0,6,61,{near:53,activity:66}),
+  scenePart('amb-metro',0,6,37,{near:36,pitch:-5}),
+  scenePart('env-roof',0,6,23,{motion:'waves'})
+ ]}
+);

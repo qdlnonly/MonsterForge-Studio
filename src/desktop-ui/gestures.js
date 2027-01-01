@@ -9,7 +9,7 @@ function validPath(a){
 function currentMotions(){
  try{
   let list=JSON.parse(localStorage.getItem(shelfKey)||'[]');
-  return list.filter(x=>typeof x.name==='string'&&Number.isFinite(x.duration)&&x.duration>=.2&&x.duration<=6&&validPath(x.path))
+  return list.filter(x=>typeof x.name==='string'&&Number.isFinite(x.duration)&&x.duration>=.05&&x.duration<=6&&validPath(x.path))
  }catch{return []}
 }
 function gestureLibrary(){

@@ -87,12 +87,16 @@ async function exercise() {
   check(voice?.source===source && source.loop && original===stamp(),"Playback restarted");
   click("#themeToggle");click("#play");click("#loop");
   for(const g of ForgeSources.groups.values()){
+    // Sustain a signal across multiple analyser frames instead of a 70 ms click.
+    if(g.id==="interface")lastPreset.set(g.id,"ui-open");
+    if(g.id==="movement")lastPreset.set(g.id,"move-swoosh");
     click('[data-group="'+g.id+'"]');pause(true);
     await sleep(110);
     key("KeyW");await listen(g.id+" worklet");
     check(stroke?.armed && sourceGroup(stroke.layer)===g.id,"Live source unavailable: "+g.id);
     key("Escape");await sleep(110);
     click("#undo");pause(true);
+    lastPreset.delete(g.id);
     check(!dirty() && original===stamp(),"Source history changed on cancellation");
   }
   master.disconnect(analyser);
@@ -227,6 +231,16 @@ module.exports=async function run(win,outputFolder) {
   assert.deepEqual(result.errors,[],"Uncaught renderer errors");
   assert(result.tests>=215,"Incomplete auto.test: "+result.tests);
   const wav=waves().length;
-  assert.equal(wav,3+1+2+5+2,"Missing or overwritten native batch WAV files");
+  const steps=recent().filter(file=>/^step_stone_\d{2}\.wav$/.test(path.basename(file))).sort();
+  assert.equal(steps.length,30);
+  const fragments=new Set();
+  for(const [i,file] of steps.entries()){
+    assert.equal(path.basename(file),"step_stone_"+String(i+1).padStart(2,"0")+".wav");
+    const clip=readWave(file);
+    assert(!clip.loop&&clip.frames/clip.rate>=.61*.92&&clip.frames/clip.rate<=.61*1.08);
+    fragments.add(clip.bytes.subarray(44,1500).toString("base64"))
+  }
+  assert.equal(fragments.size,30,"series produced duplicates");
+  assert.equal(wav,3+1+2+5+2+30,"Missing or overwritten native batch WAV files");
   return {tests:result.tests,audio:result.audio,roundtrip:true,wav};
 };

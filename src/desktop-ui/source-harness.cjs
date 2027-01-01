@@ -16,7 +16,7 @@ function install(file){
   const filename=path.join(__dirname,file+".js");
   vm.runInContext(fs.readFileSync(filename,"utf8"),ctx,{filename});
 }
-for(const file of ["state","source-model","cycle-model","editor","files","sounds","wav-export","creature","character","scenes"])install(file);
+for(const file of ["icons","state","source-model","cycle-model","editor","lab","series-model","files","sounds","wav-export","creature","character","scenes"])install(file);
 for(const id of evaluate("fieldIds")){
   const b=fs.readFileSync(path.join(__dirname,"../wildlife",id+".wav"));
   const at=b.indexOf("data");

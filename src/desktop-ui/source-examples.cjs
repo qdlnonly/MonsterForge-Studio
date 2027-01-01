@@ -8,7 +8,10 @@ const bundles=[
   ["Elements","Стихии",["element"]],
   ["Magic","Магия",["magic"]],
   ["SciFi","Фантастика",["scifi"]],
-  ["Impacts","Удары",["impact"]]
+  ["Impacts","Удары",["impact"]],
+  ["Movement","Движение",["movement"]],
+  ["Interface","Интерфейс",["interface"]],
+  ["Ambience","Атмосферы",["ambience"]]
 ];
 const dir=path.join(__dirname,"../../Examples/Sources");
 fs.mkdirSync(dir,{recursive:true});

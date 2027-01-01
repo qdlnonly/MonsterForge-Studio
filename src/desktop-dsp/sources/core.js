@@ -49,14 +49,18 @@
     const g=group(l);
     return typeof g.fields==="function"?g.fields(l,preset(l)):g.fields
   }
+  function options(l){
+    const g=group(l);
+    return typeof g.options==="function"?g.options(l,preset(l)):g.options||{}
+  }
   function axes(l){
     const a=group(l).axes;
     return typeof a==="function"?a(l,preset(l)):a
   }
   function validate(s){
     if(!s||typeof s!=="object"||Array.isArray(s)||!bank.has(s.id))throw Error("Unknown sound source");
-    const result={id:s.id},l={source:s},g=group(l);
-    for(const [k,choices] of Object.entries(g.options||{})){
+    const result={id:s.id},l={source:s};
+    for(const [k,choices] of Object.entries(options(l))){
       if(typeof s[k]!=="string"||!Object.hasOwn(choices,s[k]))throw Error("Invalid source option "+k);
       result[k]=s[k]
     }
@@ -188,7 +192,7 @@
     return out;
   }
   globalThis.ForgeSources={
-    bank,groups,register,preset,group,fields,axes,validate,defaults,paths,path,
+    bank,groups,register,preset,group,fields,axes,options,validate,defaults,paths,path,
     create:(l,sr=rate)=>new Stream(l,sr),render,
     util:{TAU,clamp,mix,smooth,ratio,random,Mode,Filter}
   };

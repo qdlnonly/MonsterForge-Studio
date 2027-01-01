@@ -131,11 +131,13 @@ function copyInto(destination,s,source,kind){
   const fields={voice:[...toneKeys.filter(k=>!['mix','grain','recording','bend','amp'].includes(k)),'live'],curves:['bend','amp'],recording:['recording','mix','grain'],timing:['offset','duration','fi','fo','bi','bo']}[kind];
   for(const k of fields)l[k]=copy(source[k]);
   if(kind==='voice'){
+   const fromSource=!!l.source;
    if(source.source)l.source=copy(source.source);else delete l.source;
    l.origin=copy(tone(l));
-   if(source.source)l.drawn=true
+   if(source.source||fromSource)l.drawn=true
   }
   if(kind==='timing')l.steady=!!source.steady;
+  if(kind==='timing'||kind==='voice')duration(l,l.duration);
   if(kind!=='timing'){l.basis=copy(tone(l));l.batch=0}
 
 }

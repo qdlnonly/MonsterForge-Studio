@@ -71,10 +71,10 @@ function batchSound(s){
  const normal={mode,target:+$('#batchTarget').value,peak:+$('#batchPeak').value};
  return {...s,fx:{...s.fx,normal}}
 }
-function exportSounds(list,backToTakes){
+function exportSounds(list,backToTakes,series=false){
  if(batchBusy)return;
  pause();release();
- const native=!!window.forgePortable,sounds=Array.isArray(list)?list:projectSounds(),stems=wavStems(sounds);
+ const native=!!window.forgePortable,sounds=Array.isArray(list)?list:projectSounds(),stems=series?sounds.map(s=>s.name):wavStems(sounds);
  const help=native?'Выбери звуки, затем папку. Если файл уже есть, к имени добавится номер.':'Браузер скачает ZIP с отдельным WAV для каждого выбранного звука.';
  modal('Экспорт звуков в WAV','<p>'+help+'</p>'+
  '<div id="batchSetup" class="row"><label>WAV · Моно<select id="batchFormat">'+formats.map((pair,i)=>'<option value="'+i+'">'+formatText(pair)+'</option>').join('')+'</select></label>'+
@@ -118,7 +118,7 @@ function exportSounds(list,backToTakes){
  all.onchange=()=>{for(const box of boxes)box.checked=all.checked;count()};
  for(const box of boxes)box.onchange=count;
  count();
- if(backToTakes)cancel.textContent='Назад к дублям';
+ if(backToTakes)cancel.textContent=series?'Назад к серии':'Назад к дублям';
  cancel.onclick=()=>{
   if(batchBusy==='save')return;
   if(batchBusy)stopBatch();else closeModal();

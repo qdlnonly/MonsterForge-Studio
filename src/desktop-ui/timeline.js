@@ -54,9 +54,9 @@ function drag(e,i,scale){
   let dt=(ev.clientX-x)/box.width*scale;
   if(how==='begin'||how==='end'){l.fi=base.fi;l.fo=base.fo}
   if(how==='time')l.offset=snap(base.offset+dt,0,12);
-  if(how==='end')duration(l,snap(base.duration+dt,.2,6));
+  if(how==='end')duration(l,snap(base.duration+dt,layerMinimum(l),6));
   if(how==='begin'){
-   let end=base.offset+base.duration;l.offset=snap(base.offset+dt,Math.max(0,end-6),Math.min(12,end-.2));
+   let end=base.offset+base.duration;l.offset=snap(base.offset+dt,Math.max(0,end-6),Math.min(12,end-layerMinimum(l)));
    duration(l,+(end-l.offset).toFixed(2))
   }
   if(how==='fi')l.fi=snap(base.fi+dt,0,l.duration-l.fo);
@@ -81,12 +81,14 @@ function makeFade(l,mode){
 function drawTracks(){
  bindSteady($('#steady'),active());
  $('#add').disabled=doc.layers.length>=8;$('#lc').textContent=doc.layers.length;
- let scale=gesture?.scale||Math.max(2.5,Math.ceil(Math.max(...doc.layers.map(l=>l.duration+l.offset))*2.2)/2);
+ const extent=Math.max(...doc.layers.map(l=>l.duration+l.offset));
+ const compact=doc.layers.every(l=>layerMinimum(l)<.2)&&extent<2;
+ let scale=gesture?.scale||Math.max(compact?.5:2.5,Math.ceil(extent*2.2)/2);
  for(let root of [$('#tracks'),$('#bigtracks')].filter(Boolean)){
-  let big=root.id==='bigtracks',z=big?zoom:1,step=scale/z>10?3:scale/z>5?1:scale/z>2?.5:.2;
+  let big=root.id==='bigtracks',z=big?zoom:1,step=scale/z>10?3:scale/z>5?1:scale/z>2?.5:scale/z>.6?.2:scale/z>.3?.1:.05;
   const palette=getComputedStyle(root);
   const selectedColor=palette.getPropertyValue('--wave-selected').trim(),baseColor=palette.getPropertyValue('--wave-idle').trim();
-  let ruler='';for(let j=0;j<scale-.06*scale/z;j+=step)ruler+='<span style="left:'+100*j/scale+'%">'+fmt(j,1)+'</span>';
+  let ruler='';for(let j=0;j<scale-.06*scale/z;j+=step)ruler+='<span style="left:'+100*j/scale+'%">'+fmt(j,step<.1?2:1)+'</span>';
   let w='calc((100% - var(--cap) - 7px) * '+z+' + var(--cap))';
   let row=doc.layers.map((l,i)=>{
    let current=i===doc.selected;

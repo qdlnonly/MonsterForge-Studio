@@ -4,11 +4,11 @@
 
 [**Скачать для Windows x64**](https://github.com/qdlnonly/MonsterForge-Studio/releases/latest/download/MonsterForge-Studio-Win64.zip) · [**Послушать демо, 16 с**](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Effects/Showcase.wav) · [Руководство](GUIDE.md) · [Сборка и тесты](DEVELOPMENT.md) · [Лицензия](LICENSE)
 
-![Настройка стальной трубы в MonsterForge Studio](docs/materials.png)
+![Шаг по камню в MonsterForge Studio](docs/movement.png)
 
 ## Источники звука
 
-В каталоге **192 пресета**. Нажми на карточку, чтобы послушать пример. Выбирай **Заменить слой** или **Новым слоем**, когда решишь, куда его поставить. Кнопка **Сцены** добавляет целую композицию на новую вкладку. Все слои доступны для правки.
+В каталоге **264 пресета** и 30 сцен. Нажми на карточку, чтобы послушать пример. Выбирай **Заменить слой** или **Новым слоем**, когда решишь, куда его поставить. Кнопка **Сцены** добавляет целую композицию на новую вкладку. Все слои доступны для правки.
 
 | Раздел | С чего начать | Примеры |
 | --- | --- | --- |
@@ -19,6 +19,17 @@
 | [Магия](GUIDE.md#магия) · 24 | Собери «Огненный шар» из пяти слоёв или сделай зацикленную ауру. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Magic.wav) · [Проект](Examples/Sources/Magic.forge) |
 | [Фантастика](GUIDE.md#фантастика) · 24 | Возьми «Пролёт корабля» и проведи мышью слева направо. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/SciFi.wav) · [Проект](Examples/Sources/SciFi.forge) |
 | [Удары](GUIDE.md#удары) · 24 | Измени начальный хлопок, низкий толчок и разлёт осколков по отдельности. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Impacts.wav) · [Проект](Examples/Sources/Impacts.forge) |
+| [Движение](GUIDE.md#движение) · 24 | Смени обувь на досках, задай темп ходьбы или запиши взмах крыла. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Movement.wav) · [Проект](Examples/Sources/Movement.forge) |
+| [Интерфейс](GUIDE.md#интерфейс) · 24 | Начни с короткого щелчка, выбери тон и настрой изгиб. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Interface.wav) · [Проект](Examples/Sources/Interface.forge) |
+| [Атмосферы](GUIDE.md#атмосферы) · 24 | Построй лесной фон, добавь отдельные события и соедини края. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Ambience.wav) · [Проект](Examples/Sources/Ambience.forge) |
+
+## Что изменилось в 2.4.0
+
+- Появились 72 пресета движения, интерфейса и атмосфер. Теперь доступно 30 готовых сцен. Среди них бег по мосту, панель инвентаря и ночной ручей.
+- Кнопка **Серия** готовит от 1 до 64 вариантов. [Сделай 30 шагов по камню](GUIDE.md#серия-вариантов) с разным усилием и точкой контакта, сохрани отдельные WAV или добавь выбранные варианты в проект.
+- Звуки интерфейса можно сжимать до 50 мс. Когда в проекте звучат только короткие сигналы, шкала автоматически меняет масштаб.
+
+![Выбор вариантов для серии шагов](docs/series.png)
 
 ## Что изменилось в 2.3.0
 

@@ -33,6 +33,7 @@ $('#audiofile').onchange=e=>{takeFile(e.target.files[0]);e.target.value=''};
 $('#export').onclick=exportAudio;
 $('#more').onclick=e=>popup(e.currentTarget,[['download','Текущий звук · WAV',exportAudio],['layers','Несколько звуков · WAV',exportSounds],...formatChoices()]);
 $('#status').onclick=e=>popup(e.currentTarget,formatChoices());
+$('#openSeries').onclick=()=>openSeries();
 $('#openTakes').onclick=()=>openTakes();
 setFormat(wavFormat);
 $('#help').onclick=guide;

@@ -19,6 +19,8 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'Layer level test failed'}
         node src/desktop-ui/source-test.cjs
         if ($LASTEXITCODE -ne 0) {throw 'Procedural sources test failed'}
+        node src/desktop-ui/series-test.cjs
+        if ($LASTEXITCODE -ne 0) {throw 'Series tests failed'}
         node src/desktop-ui/character-test.cjs
         if ($LASTEXITCODE -ne 0) {throw 'Character test failed'}
         node src/desktop-dsp/test.js --hybrid

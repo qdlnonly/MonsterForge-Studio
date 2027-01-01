@@ -320,7 +320,7 @@
     const offset = x => clip(value(x, 0), -12, 12);
     const points = Array.from({length: 9}, (_, k) => offset(layer.bend && layer.bend[k]));
     const curved = points.some(x => x !== 0);
-    const n = round(SR * clip(value(layer.duration, 1.8), .2, 6));
+    const n = round(SR * clip(value(layer.duration, 1.8), layer.source?.id?.startsWith("ui-") ? .05 : .2, 6));
     const seed = imul(round(value(layer.seed, 1)), 7919) + 17389 + 11939 * idx;
     const otherSeed = seed + 11939 * (donor - idx);
     const stream = salt => crossRandom(seed + salt, otherSeed + salt, blend);
