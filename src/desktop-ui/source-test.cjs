@@ -9,6 +9,19 @@ const rate=24000;
 const filter=process.argv[2];
 const groups=Array.from(F.groups.values()).filter(g=>!filter||g.id===filter);
 assert.ok(groups.length);
+if(F.bank.has("sci-fly")){
+  // A pass across the field should be loudest at the closest point and
+  // shift down in pitch as the craft moves away. Isolate the moving tone.
+  const aircraft=sourceLayer("sci-fly");
+  Object.assign(aircraft,{duration:2,path:[[0,.87,0],[1,.87,1]],roughness:0});
+  Object.assign(aircraft.source,{airfx:0,depth:0,echo:0,mod:0,width:16});
+  const x=F.render(aircraft);
+  const a=x.subarray(5200,11200),b=x.subarray(-11200,-5200),mid=x.subarray(21000,27000);
+  const crosses=s=>s.reduce((n,v,i)=>n+(v>0&&s[i-1]<=0?1:0),0);
+  assert.ok(crosses(a)>crosses(b)*1.25,"flyby pitch");
+  assert.ok(rms(mid)>rms(a)*1.55&&rms(mid)>rms(b)*1.55,"flyby distance");
+  console.log("PASS flyby",crosses(a),crosses(b));
+}
 const human=sourceLayer("voice-10");
 assert.equal(ctx.ForgeDSP.presets.length,48);
 assert.equal(project("Голос",[sound(human)]).version,7);

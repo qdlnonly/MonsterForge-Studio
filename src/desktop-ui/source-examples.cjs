@@ -5,7 +5,10 @@ const {ctx,scenes,project,load}=require("./source-harness.cjs");
 const bundles=[
   ["Materials","Материалы",["material"]],
   ["Machines","Механизмы",["machine"]],
-  ["Elements","Стихии",["element"]]
+  ["Elements","Стихии",["element"]],
+  ["Magic","Магия",["magic"]],
+  ["SciFi","Фантастика",["scifi"]],
+  ["Impacts","Удары",["impact"]]
 ];
 const dir=path.join(__dirname,"../../Examples/Sources");
 fs.mkdirSync(dir,{recursive:true});

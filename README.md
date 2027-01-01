@@ -8,7 +8,7 @@
 
 ## Источники звука
 
-В каталоге **120 пресетов**. Нажми на карточку, чтобы послушать пример. Выбирай **Заменить слой** или **Новым слоем**, когда решишь, куда его поставить. Кнопка **Сцены** добавляет целую композицию на новую вкладку. Все слои доступны для правки.
+В каталоге **192 пресета**. Нажми на карточку, чтобы послушать пример. Выбирай **Заменить слой** или **Новым слоем**, когда решишь, куда его поставить. Кнопка **Сцены** добавляет целую композицию на новую вкладку. Все слои доступны для правки.
 
 | Раздел | С чего начать | Примеры |
 | --- | --- | --- |
@@ -16,6 +16,13 @@
 | [Материалы](GUIDE.md#материалы) · 24 | Ударь по стальной трубе, замени сталь на дерево, измени форму, попробуй трение или разлом. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Materials.wav) · [Проект](Examples/Sources/Materials.forge) |
 | [Механизмы](GUIDE.md#механизмы) · 24 | Включи «Разгон V8», подними обороты мышью, затем прибавь нагрузку движением вправо. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Machines.wav) · [Проект](Examples/Sources/Machines.forge) |
 | [Стихии](GUIDE.md#стихии) · 24 | Возьми «Костёр». Убери искры, оставь низкий гул и добавь вторым слоем ветер. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Elements.wav) · [Проект](Examples/Sources/Elements.forge) |
+| [Магия](GUIDE.md#магия) · 24 | Собери «Огненный шар» из пяти слоёв или сделай зацикленную ауру. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Magic.wav) · [Проект](Examples/Sources/Magic.forge) |
+| [Фантастика](GUIDE.md#фантастика) · 24 | Возьми «Пролёт корабля» и проведи мышью слева направо. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/SciFi.wav) · [Проект](Examples/Sources/SciFi.forge) |
+| [Удары](GUIDE.md#удары) · 24 | Измени начальный хлопок, низкий толчок и разлёт осколков по отдельности. | [Слушать WAV](https://raw.githubusercontent.com/qdlnonly/MonsterForge-Studio/main/Examples/Sources/Impacts.wav) · [Проект](Examples/Sources/Impacts.forge) |
+
+## Что изменилось в 2.3.0
+
+В каталог добавлено ещё 72 пресета. В «Магии» управляются частицы, свечение и вихрь. В «Фантастике» можно настроить луч, реактор или пролёт корабля. «Удары» объединяют короткие контакты, столкновения, выстрелы, обвалы и взрывы. Девять новых сцен показывают, как соединить их на одной шкале.
 
 ## Что изменилось в 2.2.0
 

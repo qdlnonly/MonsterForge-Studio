@@ -177,7 +177,7 @@ module.exports=async function run(win,outputFolder) {
   const before=new Set(filesIn(outputFolder));
   const recent=()=>filesIn(outputFolder).filter(file=>!before.has(file));
   const waves=()=>recent().filter(file=>/\.wav$/i.test(file)).map(readWave);
-  const data=await evaluate("native",`return (${exercise})();`,60000);
+  const data=await evaluate("native",`return (${exercise})();`,120000);
   const projects=recent().filter(file=>/\.forge$/i.test(file));
   assert.equal(projects.length,1,"Expected one native .forge file");
   const bytes=fs.readFileSync(projects[0]);
@@ -223,7 +223,7 @@ module.exports=async function run(win,outputFolder) {
     try {
       ${suite}
       return {tests,audio:liveNode.constructor.name,errors:window.__portableIssues};
-    } finally {download=realDownload}`,120000);
+    } finally {download=realDownload}`,220000);
   assert.deepEqual(result.errors,[],"Uncaught renderer errors");
   assert(result.tests>=215,"Incomplete auto.test: "+result.tests);
   const wav=waves().length;

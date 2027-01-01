@@ -129,3 +129,60 @@ studioScenes.push(
   scenePart('env-spark',1.28,.97,37,{motion:'drop',fo:.48})
  ]}
 );
+
+studioScenes.push(
+ {group:'magic',name:'Огненный шар',hint:'Заряд, низкий бросок, удар и остатки огня',fx:'cave',wet:21,make:()=>[
+  scenePart('arcane-rune',0,.86,59,{motion:'push',fi:.09,fo:.13}),
+  scenePart('arcane-fireball',.14,1.08,76,{motion:'swing',fi:.12,fo:.08}),
+  scenePart('hit-zip',.55,.47,53,{pitch:-9,fo:.066}),
+  scenePart('hit-blast',.86,1.64,75,{size:56,edge:55,fragments:37,tail:53,fo:.21}),
+  scenePart('env-fire',.98,1.61,64,{motion:'drop',fi:.13,fo:.41})
+ ]},
+ {group:'magic',name:'Источник исцеления',hint:'Светлая аура, ручей и звон кристаллов',loop:true,fx:'shimmer',wet:24,make:()=>[
+  scenePart('arcane-heal',0,4.2,70,{motion:'waves',airfx:31,sweep:26}),
+  scenePart('arcane-sparkle',0,4.2,27,{motion:'held',pitch:-7,shine:66}),
+  scenePart('env-brook',0,4.2,27,{motion:'held',detail:43})
+ ]},
+ {group:'magic',name:'Разрыв печати',hint:'Стон, тёмный портал и осыпающийся лёд',fx:'spectral',wet:22,make:()=>[
+  scenePart('arcane-gate',0,2.52,57,{motion:'swing',fi:.32,fo:.34}),
+  scenePart('voice-16',.34,2.41,49,{pitch:-5,fi:.31,fo:.43,steady:false}),
+  scenePart('mat-ice',1.22,1.32,61,{weight:81,hardness:69}),
+  scenePart('arcane-curse',1.26,1.97,61,{fo:.29})
+ ]},
+ {group:'scifi',name:'Ангар истребителей',hint:'Реактор, турбина и пролёт корабля',fx:'hall',wet:24,make:()=>[
+  scenePart('sci-core',0,3.8,28,{fi:.33,fo:.66,pitch:-2}),
+  scenePart('mech-jet',.19,3.32,41,{motion:'swing',fi:.42,fo:.51}),
+  scenePart('sci-fly',.87,2.23,82,{width:27,sweep:76,fi:.11,fo:.4})
+ ]},
+ {group:'scifi',name:'Выстрел в ангаре',hint:'Заряд, луч, короткий свист и попадание',fx:'tunnel',wet:32,make:()=>[
+  scenePart('sci-charge',0,.74,44,{fi:.07,fo:.046}),
+  scenePart('sci-pulse',.65,.46,87,{mod:38,echo:57}),
+  scenePart('hit-zip',.68,.37,61,{pitch:2}),
+  scenePart('hit-shield',.93,1.08,58,{pitch:3,tail:58}),
+  scenePart('env-short',.96,.6,44,{pitch:-3})
+ ]},
+ {group:'scifi',name:'Слабый сигнал',hint:'Сонар за помехами и передача данных',fx:'radio',wet:24,make:()=>[
+  scenePart('sci-radio',0,3.14,26,{fi:.21,fo:.43,airfx:47}),
+  scenePart('sci-sonar',.23,2.65,66,{pitch:-4,echo:84}),
+  scenePart('sci-packet',1.36,1.08,44,{pitch:-4,fi:.05,fo:.1})
+ ]},
+ {group:'impact',name:'Разрушенный мост',hint:'Два взрыва, бетон, металл и камнепад',fx:'tunnel',wet:18,make:()=>[
+  scenePart('hit-blast',0,2.6,69,{size:79,room:31}),
+  scenePart('hit-deep',.59,3.19,56,{roughness:67,fo:.31}),
+  scenePart('mat-brick',.33,1.28,37,{size:68}),
+  scenePart('mat-grate',.69,1.13,32,{fi:.08,fo:.17,size:81}),
+  scenePart('hit-rock',.85,3.23,52,{fo:.44,fragments:63})
+ ]},
+ {group:'impact',name:'Парирование',hint:'Пролёт, скрещение металла и отскок',fx:'hall',wet:19,make:()=>[
+  scenePart('hit-arrow',0,.39,74,{pitch:-7}),
+  scenePart('hit-swords',.235,1.14,81,{pitch:-3}),
+  scenePart('mat-cutlery',.28,.92,32,{size:24,ring:28}),
+  scenePart('hit-ricochet',.37,.68,26,{pitch:3})
+ ]},
+ {group:'impact',name:'Падение великана',hint:'Короткий рёв, глухой удар и осыпь',fx:'cave',wet:28,make:()=>[
+  scenePart('voice-0',0,1.28,69,{steady:false,pitch:-4,fo:.19}),
+  scenePart('hit-land',1.13,1.42,88,{size:91,body:96}),
+  scenePart('hit-deep',1.19,2.08,51,{fo:.35,tail:51}),
+  scenePart('mat-brick',1.28,1.23,33,{speed:28,fo:.31})
+ ]}
+);

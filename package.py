@@ -101,7 +101,7 @@ def test(target, scratch):
     for key in ('NODE_OPTIONS', 'NODE_PATH', 'ELECTRON_RUN_AS_NODE'):
         env.pop(key, None)
     print('Running Studio offline tests', flush=True)
-    result = subprocess.run([tree/'MonsterForge.exe'], cwd=tree, env=env, timeout=220,
+    result = subprocess.run([tree/'MonsterForge.exe'], cwd=tree, env=env, timeout=420,
                             creationflags=subprocess.CREATE_NO_WINDOW)
     log = qa/'test.log'
     text = log.read_text('utf-8') if log.exists() else ''
